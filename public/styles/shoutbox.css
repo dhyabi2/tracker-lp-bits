@@ -357,6 +357,7 @@ tr:hover .shout-reaction-add,
     flex-wrap: wrap;
     gap: 4px;
     margin-top: 4px;
+    position: relative;
 }
 
 .sbx-rx .shout-reaction {
@@ -381,6 +382,9 @@ tr:hover .shout-reaction-add,
 
 .sbx-rx .shout-reaction-picker:not(.nx-hidden) {
     display: inline-flex;
+    top: 100%;
+    left: 0;
+    margin-top: 2px;
     gap: 2px;
     background: var(--nxm-surface);
     border: 1px solid var(--nxm-border);
@@ -453,4 +457,11 @@ tr:hover .shout-reaction-add,
 
 .nx-shout-log .shoutrow.sbx-row.shoutrow-mentions-me {
     background: rgba(255,196,0,.08);
+}
+
+/* while a row is being edited its controls span the full width — the
+   floating actions would overlap Save/Cancel, and they are useless on a
+   row already in edit mode */
+.sbx-row:has(.shoutbox-editing) .sbx-act {
+    display: none;
 }
