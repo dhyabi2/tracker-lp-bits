@@ -472,3 +472,10 @@ tr:hover .shout-reaction-add,
 .sbx-row:has(.shoutbox-editing) .sbx-act {
     display: none;
 }
+
+/* grouped rows have no header line, so the first text line reaches the
+   top-right corner where the floating actions sit — reserve the space
+   the two small chips occupy instead of letting them cover the text */
+.sbx-row.shout-row-grouped:has(.sbx-act) .sbx-text {
+    padding-right: 84px;
+}
