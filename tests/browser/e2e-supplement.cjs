@@ -62,7 +62,7 @@ async function shot(page,name){ const f=`${OUT}/shots/${name}.png`; try{ await p
   }catch(e){ log('shoutbox','post-real','ERROR',e.message,null); }
   // messages real send — inspect form
   try{
-    await page.goto(BASE+'/messages.php?action=sendmessage&receiver=10001',{waitUntil:'domcontentloaded'});
+    await page.goto(BASE+'/web/sendmessage?receiver=10001',{waitUntil:'domcontentloaded'});
     const forms = await page.$$eval('input,textarea,select', els => els.map(e=>(e.name||e.id)+':'+e.tagName).slice(0,12).join(','));
     const body = page.locator('textarea').first();
     if (await body.count()) {
