@@ -410,6 +410,12 @@ tr:hover .shout-reaction-add,
     opacity: 1;
 }
 
+/* touch devices never hover — keep the actions visible, same pattern
+   as .shout-reaction-add above */
+@media (hover: none) {
+    .sbx-act { opacity: 1; }
+}
+
 .sbx-act .nx-link-btn {
     font-size: 11px;
     background: var(--nxm-surface);
