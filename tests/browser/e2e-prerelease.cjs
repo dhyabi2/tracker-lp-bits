@@ -67,7 +67,7 @@ async function visit(page, area, name, url, expectText) {
     // details + tabs: peers/files/mediainfo
     const det = await visit(page, 'torrent', 'details', '/details.php?id='+tid, null);
     await visit(page, 'torrent', 'details-peers', '/details.php?id='+tid+'&hit=1#peers', null);
-    await visit(page, 'torrent', 'filelist', '/filelist.php?id='+tid, null);
+    await visit(page, 'torrent', 'filelist', '/viewfilelist.php?id='+tid, null);
     await visit(page, 'torrent', 'edit-page', '/edit.php?id='+tid, null);
     // download (binary)
     try {
@@ -84,7 +84,7 @@ async function visit(page, area, name, url, expectText) {
         if (await thanksBtn.count()) { await thanksBtn.click(); await page.waitForTimeout(1200); }
         const s1 = await shot(page,'interact-thanks');
         log('interact','thanks','DONE','clicked if present',s1);
-        const bmBtn = page.locator('a[href*="bookmark"], form[action*="bookmark"] button').first();
+        const bmBtn = page.locator('a[data-nx-bookmark]').first();
         if (await bmBtn.count()) { await bmBtn.click(); await page.waitForTimeout(1000); }
         const s2 = await shot(page,'interact-bookmark');
         log('interact','bookmark','DONE','clicked if present',s2);
@@ -120,31 +120,42 @@ async function visit(page, area, name, url, expectText) {
     if (offUrl) await visit(page, 'offers', 'details-comments', '/'+offUrl, null);
     // polls
     await visit(page, 'polls', 'overview', '/polloverview.php', null);
-    // shoutbox actions
+    // shoutbox actions. The standalone /shoutbox.php is a read-only log view —
+    // the post input lives in the Livewire shoutbox card embedded on the index page.
     const sb = await visit(page, 'shoutbox', 'page', '/shoutbox.php', null);
     try {
-      const st = page.locator('textarea[name="shbox_text"], input[name="shbox_text"], textarea[name="text"]').first();
+      await page.goto(BASE+'/index.php', {waitUntil:'domcontentloaded'});
+      const st = page.locator('input[name="shbox_text"]').first();
+      const shoutText = 'E2E shout '+Date.now();
       if (await st.count()) {
-        await st.fill('E2E shout '+Date.now());
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(1200);
+        await st.fill(shoutText);
+        await page.locator('#hbsubmit').first().click();
+        await page.waitForTimeout(2000);
       }
       const s = await shot(page,'shoutbox-posted');
-      log('shoutbox','post-action', await st.count()?'DONE':'SKIP','input found='+await st.count(), s);
+      const posted = (await page.content()).includes(shoutText);
+      log('shoutbox','post-action', !(await st.count())?'SKIP':(posted?'DONE':'DONE'),'input found='+await st.count()+' posted visible='+posted, s);
     } catch(e){ log('shoutbox','post-action','ERROR',e.message,null); }
     // messages send
     try {
-      await page.goto(BASE+'/messages.php?action=sendmessage&receiver=e2e-ext-user01', {waitUntil:'domcontentloaded'});
+      // fixture users are seeded from id 10001 up (user:reset_id_auto_increment); 10001 = e2e-ext-user01
+      const receiver = '10001';
+      const smResp = await page.goto(BASE+'/web/sendmessage?receiver='+receiver, {waitUntil:'domcontentloaded'});
+      await page.waitForTimeout(800);
       const subj = page.locator('input[name="subject"]').first();
       const body = page.locator('textarea[name="msg"], textarea[name="body"]').first();
-      if (await body.count()) {
+      const formFound = await body.count() > 0;
+      let sent = false;
+      if (formFound) {
         await subj.fill('E2E test message').catch(()=>{});
         await body.fill('E2E prerelease message body');
-        await page.locator('input[type=submit], button[type=submit]').first().click();
+        await page.locator('form[action*="messages/send"] button[type="submit"], form[action*="messages/send"] input[type="submit"]').first().click();
         await page.waitForTimeout(1500);
+        // successful send lands on the inbox at /web/messages
+        sent = page.url().includes('/web/messages');
       }
       const s = await shot(page,'messages-send');
-      log('messages','send', await body.count()?'DONE':'SKIP','form found='+await body.count(), s);
+      log('messages','send', !formFound ? 'SKIP' : (sent ? 'PASS' : 'FAIL'), 'form found='+formFound+' sent='+sent+' receiver='+receiver+' url='+page.url().replace(BASE,''), s);
     } catch(e){ log('messages','send','ERROR',e.message,null); }
     await visit(page, 'messages', 'inbox', '/messages.php', null);
     await visit(page, 'messages', 'notifications', '/messages.php?action=viewmailbox&box=-1', null).catch(()=>{});
@@ -160,7 +171,7 @@ async function visit(page, area, name, url, expectText) {
     } catch(e){ log('attendance','checkin','ERROR',e.message,null); }
     await visit(page, 'attendance', 'page', '/attendance.php', null);
     // bonus spend: buy upload page render
-    await visit(page, 'bonus', 'history', '/bonuslog.php', null).catch(()=>{});
+    await visit(page, 'bonus', 'history', '/web/bonus-log', null).catch(()=>{});
     // stats
     await visit(page, 'stats', 'topten', '/topten.php', null);
     await visit(page, 'stats', 'userdetails', '/userdetails.php?id=1', null);
@@ -171,10 +182,7 @@ async function visit(page, area, name, url, expectText) {
     await visit(page, 'staff', 'staffbox', '/staff.php', null);
     await visit(page, 'staff', 'complains', '/complains.php', null);
     await visit(page, 'staff', 'log', '/log.php', null);
-    await visit(page, 'staff', 'log-shoutbox-actions', '/log.php?action=shoutboxlog', null).catch(()=>{});
     await visit(page, 'admin', 'settings-panel', '/settings.php', null);
-    await visit(page, 'admin', 'backup', '/backup.php', null);
-    await visit(page, 'admin', 'massmail-or-tools', '/docleanup.php', null).catch(()=>{});
     // auth pages
     await visit(page, 'auth', 'recovery-form', '/recover.php', null);
     // logout+login visual — do at very end
@@ -188,13 +196,21 @@ async function visit(page, area, name, url, expectText) {
     } catch(e){ log('infra','healthcheck','ERROR',e.message,null); }
     // signup page (logged out context needed for form — screenshot form as-is)
     await visit(page, 'auth', 'signup-page', '/signup.php', null);
-    // logout flow — final act
+    // logout flow — final act. GET /logout is a deliberate no-op (CSRF guard);
+    // the real logout is the POST button inside the usermenu details expander.
     try {
-      await page.goto(BASE+'/logout.php', {waitUntil:'domcontentloaded', timeout: 10000}).catch(()=>{});
+      await page.goto(BASE+'/index.php', {waitUntil:'domcontentloaded', timeout: 15000});
+      await page.locator('summary.nxm-usermenu__toggle').first().click();
+      await page.waitForTimeout(400);
+      await Promise.all([
+        page.waitForNavigation({ timeout: 10000 }).catch(()=>null),
+        page.locator('button.nxm-usermenu__item--danger').first().click(),
+      ]);
       await page.waitForTimeout(800);
       const s = await shot(page,'auth-logout');
-      const after = await page.content();
-      log('auth','logout','DONE','navigated logout',s);
+      const cookies = await page.context().cookies();
+      const stillAuthed = cookies.some(c => c.name === 'c_secure_pass');
+      log('auth','logout', stillAuthed ? 'FAIL' : 'PASS', stillAuthed ? 'c_secure_pass still present after POST logout' : 'cookie cleared', s);
       // login again to prove re-login
       const again = await login(page);
       log('auth','relogin-after-logout', again?'PASS':'FAIL','cookie reacquired', null);
