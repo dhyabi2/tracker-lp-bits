@@ -392,15 +392,16 @@ tr:hover .shout-reaction-add,
     padding: 2px 4px;
 }
 
-/* hover actions — dim at rest, solid on hover/focus so they stay
-   discoverable on touch devices where :hover never fires */
+/* hover actions — hidden at rest (the V1 hover-reveal), solid once the
+   row is hovered or focused; opacity keeps the buttons in the tab order
+   so keyboard focus reveals them via :focus-within */
 .sbx-act {
     position: absolute;
     top: 4px;
     right: 8px;
     display: flex;
     gap: 2px;
-    opacity: .3;
+    opacity: 0;
     transition: opacity .12s;
 }
 
