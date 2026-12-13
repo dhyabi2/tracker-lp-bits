@@ -13,10 +13,21 @@
 <div wire:poll.visible.{{ $refresh }}s>
     <div class="nx-shout-log" role="log" aria-label="{{ __('index.text_shoutbox') }}">
     @forelse ($items as $item)
-        <div class="{{ $item['rowClass'] }}"><span class='date'>[{{ $item['time'] }}]</span> @if ($item['actions'] !== null)<span class="shout-actions">@if ($item['actions']['canEdit']) <button type="button" class="nx-link-btn shout-action-edit" wire:click="startEdit({{ $item['actions']['msgId'] }})" title="{{ __('shoutbox.title_edit_shout') }}">[{{ __('shoutbox.text_edit') }}]</button>@endif
-@if ($item['actions']['canDelete']) <button type="button" class="nx-link-btn shout-action-del" data-shout-del wire:click="confirmDelete({{ $item['actions']['msgId'] }})" title="{{ __('shoutbox.title_delete_shout') }}">[{{ __('shoutbox.text_del') }}]</button>@endif</span>@endif <x-shoutbox.avatar :url="$item['avatarUrl']" :user-id="$item['avatarUserId']" :tooltip="$item['avatarTooltip']" :spacer="$item['avatarSpacer']" /> @if ($item['classBadge'] !== null)<x-shoutbox.class-badge :modifier="$item['classBadge']['modifier']" :tooltip="$item['classBadge']['tooltip']" :label="$item['classBadge']['label']" />@endif@if (! empty($item['isGuest']))<b>{{ $item['username'] }}</b>@else{{ $item['username'] }}@endif @if ($item['reactions'] !== null)<span class="shout-reactions">@foreach ($item['reactions']['reactions'] as $r)<button type="button" class="shout-reaction{{ $r['active'] ? ' active' : '' }}" wire:click.prevent="react({{ $item['reactions']['shoutId'] }}, @js($r['emoji']))" title="{{ $r['title'] }}">{{ $r['emoji'] }} {{ $r['count'] }}</button>@endforeach
-@if ($item['reactions']['showPicker'])<button type="button" class="shout-reaction shout-reaction-add" wire:click.prevent="togglePicker({{ $item['reactions']['shoutId'] }})" aria-expanded="{{ $openPickerId === $item['reactions']['shoutId'] ? 'true' : 'false' }}" title="{{ __('shoutbox.title_add_reaction') }}">+</button><span class="shout-reaction-picker{{ $openPickerId === $item['reactions']['shoutId'] ? '' : ' nx-hidden' }}" id="shout-reaction-picker-{{ $item['reactions']['shoutId'] }}">@foreach ($item['reactions']['pickerEmojis'] as $emoji)<button type="button" class="shout-reaction" wire:click.prevent="react({{ $item['reactions']['shoutId'] }}, @js($emoji))" title="{{ __('shoutbox.title_react') }}">{{ $emoji }}</button>@endforeach</span>@endif</span>@endif @if ($editingId === $item['msgId'])<span class="shoutbox-editing"><input type="text" wire:model="editText" wire:keydown.enter.prevent="saveEdit" wire:keydown.escape="cancelEdit" /><button type="button" class="nx-btn nx-btn--primary" wire:click="saveEdit">{{ __('label.save') }}</button><button type="button" class="nx-btn nx-btn--primary" wire:click="cancelEdit">{{ __('label.cancel') }}</button></span>@else<x-shoutbox.message :id="$item['msgId']" :is-long="$item['msgLong']" :raw="$item['msgRaw']" :formatted="$item['msgFormatted']" :edited-time="$item['editedTime']" :label-more="$item['labelMore']" :label-less="$item['labelLess']" />@endif
-</div>
+        <div class="{{ $item['rowClass'] }} sbx-row">
+            <div class="sbx-avcol"><x-shoutbox.avatar :url="$item['avatarUrl']" :user-id="$item['avatarUserId']" :tooltip="$item['avatarTooltip']" :spacer="$item['avatarSpacer']" /></div>
+            <div class="sbx-body">
+                @unless ($item['avatarSpacer'])
+                    <div class="sbx-hd">@if ($item['classBadge'] !== null)<x-shoutbox.class-badge :modifier="$item['classBadge']['modifier']" :tooltip="$item['classBadge']['tooltip']" :label="$item['classBadge']['label']" />@endif@if (! empty($item['isGuest']))<b>{{ $item['username'] }}</b>@else{{ $item['username'] }}@endif <span class="sbx-time">{{ $item['time'] }}</span></div>
+                @endunless
+                <div class="sbx-text">
+                    @if ($editingId === $item['msgId'])<span class="shoutbox-editing"><input type="text" wire:model="editText" wire:keydown.enter.prevent="saveEdit" wire:keydown.escape="cancelEdit" /><button type="button" class="nx-btn nx-btn--primary" wire:click="saveEdit">{{ __('label.save') }}</button><button type="button" class="nx-btn nx-btn--primary" wire:click="cancelEdit">{{ __('label.cancel') }}</button></span>@else<x-shoutbox.message :id="$item['msgId']" :is-long="$item['msgLong']" :raw="$item['msgRaw']" :formatted="$item['msgFormatted']" :edited-time="$item['editedTime']" :label-more="$item['labelMore']" :label-less="$item['labelLess']" />@endif
+                </div>
+                @if ($item['reactions'] !== null)<span class="shout-reactions sbx-rx">@foreach ($item['reactions']['reactions'] as $r)<button type="button" class="shout-reaction{{ $r['active'] ? ' active' : '' }}" wire:click.prevent="react({{ $item['reactions']['shoutId'] }}, @js($r['emoji']))" title="{{ $r['title'] }}">{{ $r['emoji'] }} {{ $r['count'] }}</button>@endforeach
+@if ($item['reactions']['showPicker'])<button type="button" class="shout-reaction shout-reaction-add" wire:click.prevent="togglePicker({{ $item['reactions']['shoutId'] }})" aria-expanded="{{ $openPickerId === $item['reactions']['shoutId'] ? 'true' : 'false' }}" title="{{ __('shoutbox.title_add_reaction') }}">+</button><span class="shout-reaction-picker{{ $openPickerId === $item['reactions']['shoutId'] ? '' : ' nx-hidden' }}" id="shout-reaction-picker-{{ $item['reactions']['shoutId'] }}">@foreach ($item['reactions']['pickerEmojis'] as $emoji)<button type="button" class="shout-reaction" wire:click.prevent="react({{ $item['reactions']['shoutId'] }}, @js($emoji))" title="{{ __('shoutbox.title_react') }}">{{ $emoji }}</button>@endforeach</span>@endif</span>@endif
+            </div>
+            @if ($item['actions'] !== null)<span class="shout-actions sbx-act">@if ($item['actions']['canEdit']) <button type="button" class="nx-link-btn shout-action-edit" wire:click="startEdit({{ $item['actions']['msgId'] }})" title="{{ __('shoutbox.title_edit_shout') }}">[{{ __('shoutbox.text_edit') }}]</button>@endif
+@if ($item['actions']['canDelete']) <button type="button" class="nx-link-btn shout-action-del" data-shout-del wire:click="confirmDelete({{ $item['actions']['msgId'] }})" title="{{ __('shoutbox.title_delete_shout') }}">[{{ __('shoutbox.text_del') }}]</button>@endif</span>@endif
+        </div>
     @empty
         <div class="text-nxm-text-dim shoutrow-empty">{{ __('shoutbox.text_history_empty') }}</div>
     @endforelse
@@ -26,11 +37,11 @@
     @endif
     <form wire:submit="send" name="shbox" method="post" action="/web/shoutbox">@csrf
         <div wire:ignore>{{ $toolbar }}</div>
-        <div class="nx-flex nx-shbox-row">
-            <label for="shbox_text">{{ __('index.text_message') }}</label>
-            <input type="text" name="shbox_text" id="shbox_text" wire:model="text" class="grow" maxlength="1000" autocomplete="off" />
+        <div class="nx-flex nx-shbox-row sbx-input-row">
+            <label for="shbox_text" class="nx-sr-only">{{ __('index.text_message') }}</label>
+            <input type="text" name="shbox_text" id="shbox_text" wire:model="text" class="grow" maxlength="1000" autocomplete="off" placeholder="{{ __('index.text_message') }}…" />
             <button type="submit" id="hbsubmit" class="nx-btn nx-btn--primary" wire:loading.attr="disabled" wire:target="send">{{ __('index.sumbit_shout') }}</button>
-            <button type="button" class="nx-btn nx-btn--primary" wire:click="$set('text', '')">{{ __('index.submit_clear') }}</button>
+            <button type="button" class="nx-btn nx-btn--primary sbx-clear" wire:click="$set('text', '')">{{ __('index.submit_clear') }}</button>
         </div>
     </form>
 </div>
