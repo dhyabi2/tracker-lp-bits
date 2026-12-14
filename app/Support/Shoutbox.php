@@ -421,6 +421,7 @@ final class Shoutbox
             $items[] = [
                 'rowClass' => implode(' ', $rowClasses),
                 'time' => self::formatTime($currDate, true),
+                'ts' => $currDate,
                 'actions' => self::actionsData($arr, $currentUserId, $isStaff),
                 'avatarUrl' => $avatarUrl,
                 'avatarUserId' => $currUserId,
