@@ -380,8 +380,11 @@ tr:hover .shout-reaction-add,
     border-color: color-mix(in srgb, var(--nxm-accent) 45%, transparent);
 }
 
-.sbx-rx .shout-reaction-picker:not(.nx-hidden) {
-    display: inline-flex;
+/* position regardless of state: the Livewire card toggles the nx-hidden
+   class, but the standalone pages toggle inline display via shoutbox.js
+   and nx-hidden stays on the element — the drop-down anchor must apply
+   in both worlds */
+.sbx-rx .shout-reaction-picker {
     top: 100%;
     left: 0;
     margin-top: 2px;
@@ -390,6 +393,10 @@ tr:hover .shout-reaction-add,
     border: 1px solid var(--nxm-border);
     border-radius: 99px;
     padding: 2px 4px;
+}
+
+.sbx-rx .shout-reaction-picker:not(.nx-hidden) {
+    display: inline-flex;
 }
 
 /* hover actions — hidden at rest (the V1 hover-reveal), solid once the
@@ -478,4 +485,129 @@ tr:hover .shout-reaction-add,
    the two small chips occupy instead of letting them cover the text */
 .sbx-row.shout-row-grouped:has(.sbx-act) .sbx-text {
     padding-right: 84px;
+}
+
+/* history page — filter bar, day dividers, pager */
+.sbx-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+}
+
+.sbx-filter-fl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--nxm-text-dim);
+}
+
+.sbx-filter input {
+    background: var(--nxm-surface-alt);
+    border: 1px solid var(--nxm-border);
+    border-radius: 8px;
+    color: var(--nxm-text);
+    font: inherit;
+    font-size: 12.5px;
+    padding: 5px 9px;
+    outline: none;
+    color-scheme: dark;
+}
+
+[data-theme="light"] .sbx-filter input {
+    color-scheme: light;
+}
+
+.sbx-filter input:focus {
+    border-color: var(--nxm-accent);
+}
+
+.sbx-filter input[name="user"] { width: 120px; }
+.sbx-filter input[name="search"] { width: 170px; }
+
+.sbx-filter-reset {
+    font-size: 12px;
+    color: var(--nxm-text-dim);
+}
+
+.sbx-filter-reset:hover {
+    color: var(--nxm-text);
+}
+
+.sbx-daydiv {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px 5px;
+    font-size: 11px;
+    color: var(--nxm-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.sbx-daydiv::before,
+.sbx-daydiv::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--nxm-border);
+}
+
+.sbx-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 16px 0 6px;
+    font-size: 12.5px;
+}
+
+.sbx-pager a,
+.sbx-pager b,
+.sbx-pager-gap {
+    min-width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 0 8px;
+    text-decoration: none;
+}
+
+.sbx-pager a {
+    color: var(--nxm-text-dim);
+    background: var(--nxm-surface);
+    border: 1px solid var(--nxm-border);
+}
+
+.sbx-pager a:hover {
+    color: var(--nxm-text);
+    border-color: var(--nxm-text-dim);
+}
+
+.sbx-pager b {
+    background: var(--nxm-accent);
+    color: #111;
+    font-weight: 700;
+}
+
+.sbx-pager-gap {
+    color: var(--nxm-text-dim);
+}
+
+.sbx-total {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--nxm-text-dim);
+    margin-bottom: 10px;
+}
+
+/* the standalone x-shoutbox.reactions component renders its own inner
+   .shout-reactions span inside the .sbx-rx wrapper — flatten it so the
+   chips participate in the outer flex layout directly */
+.sbx-rx > .shout-reactions {
+    display: contents;
 }

@@ -15,6 +15,9 @@ final class ShoutboxHistoryPageViewModel extends ViewModel
         public readonly mixed $items = null,
         public readonly mixed $page = null,
         public readonly mixed $totalPages = null,
+        public readonly int $total = 0,
+        /** @var list<int|string> */
+        public readonly array $pages = [],
         public readonly mixed $paginationBase = null,
         public readonly mixed $filters = null,
         public readonly mixed $csrfToken = null,
@@ -27,7 +30,7 @@ final class ShoutboxHistoryPageViewModel extends ViewModel
      */
     public static function fromPageData(array $data): self
     {
-        return new self(...array_intersect_key($data, array_flip(['items', 'page', 'totalPages', 'paginationBase', 'filters', 'csrfToken'])));
+        return new self(...array_intersect_key($data, array_flip(['items', 'page', 'totalPages', 'total', 'pages', 'paginationBase', 'filters', 'csrfToken'])));
     }
 
     /**

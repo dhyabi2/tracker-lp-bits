@@ -11,13 +11,14 @@ use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserFontsize;
 use App\Enums\UserTheme;
 use App\Services\ShoutboxService;
-use App\Support\Html\SafeHtml;
+use App\Support\AssetAppender;
 use App\Support\NotificationFeed;
 use App\Support\Shoutbox;
 use App\Support\SseEventId;
 use App\Support\SseWriter;
 use App\Support\UserDisplay;
 use App\ViewModels\ShoutboxHistoryPageViewModel;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -102,12 +103,6 @@ class ShoutboxController extends BasePageController
         $userIds = array_filter(array_unique(array_map(fn ($r) => (int) ($r['userid'] ?? 0), $rows)));
 
         UserDisplay::preload(array_values($userIds));
-        $userDisplayMap = [];
-        foreach ($userIds as $uid) {
-            if ($uid > 0) {
-                $userDisplayMap[$uid] = UserDisplay::username($uid, false, true, true, true, false, false, '', true);
-            }
-        }
 
         $isStaff = Permission::can(PermissionEnum::SB_MANAGE);
         $reactionData = Shoutbox::prefetchReactions(array_values($shoutIds), $currentUserId);
@@ -115,71 +110,51 @@ class ShoutboxController extends BasePageController
         $perPage = (int) ($result['per_page'] ?? 50);
         $total = (int) ($result['total'] ?? 0);
         $totalPages = $perPage > 0 ? (int) ceil($total / $perPage) : 0;
+        $page = (int) ($result['page'] ?? 1);
         $paginationBase = $totalPages > 1
             ? '/web/shoutbox_history?'.http_build_query(array_filter($filters, fn ($v) => $v !== '')).'&page='
             : '';
 
+        $items = Shoutbox::decorateRows($rows, $currentUser, $currentUserId, $isStaff, $reactionData);
+        $prevDayLabel = null;
+        foreach ($items as &$item) {
+            $ts = (int) ($item['ts'] ?? 0);
+            $item['clock'] = $ts > 0 ? Carbon::createFromTimestamp($ts)->format('H:i') : '';
+            $item['dayLabel'] = $ts > 0 ? Carbon::createFromTimestamp($ts)->translatedFormat('j F') : '';
+            $item['newDay'] = $item['dayLabel'] !== $prevDayLabel;
+            $prevDayLabel = $item['dayLabel'];
+        }
+        unset($item);
+
+        $windowed = [];
+        for ($i = 1; $i <= $totalPages; $i++) {
+            if ($i === 1 || $i === $totalPages || abs($i - $page) <= 2) {
+                $windowed[] = $i;
+            }
+        }
+        $pages = [];
+        $prevPage = 0;
+        foreach ($windowed as $n) {
+            if ($prevPage > 0 && $n - $prevPage > 1) {
+                $pages[] = '…';
+            }
+            $pages[] = $n;
+            $prevPage = $n;
+        }
+
+        AssetAppender::css('styles/shoutbox.css', 'header', true);
+
         return $this->renderPage($request, 'shoutbox_history', true, [
             'vm' => ShoutboxHistoryPageViewModel::fromPageData([
-                'items' => $this->decorateHistoryRows($rows, $currentUserId, $isStaff, $reactionData, $userDisplayMap),
-                'page' => (int) ($result['page'] ?? 1),
+                'items' => $items,
+                'page' => $page,
                 'totalPages' => $totalPages,
+                'total' => $total,
+                'pages' => $pages,
                 'paginationBase' => $paginationBase,
                 'filters' => $filters,
                 'csrfToken' => Shoutbox::csrfToken($currentUserId),
             ])]);
-    }
-
-    /**
-     * @param  array<int|string, mixed>  $rows
-     * @param  array<string, mixed>  $reactionData
-     * @param  array<int, SafeHtml>  $userDisplayMap
-     * @return list<array<string, mixed>>
-     */
-    private function decorateHistoryRows(array $rows, int $currentUserId, bool $isStaff, array $reactionData, array $userDisplayMap): array
-    {
-        $reactionCounts = (array) ($reactionData['counts'] ?? []);
-        $reactionMine = (array) ($reactionData['mine'] ?? []);
-        $reactionUsers = (array) ($reactionData['users'] ?? []);
-
-        $items = [];
-        foreach ($rows as $arr) {
-            if (! is_array($arr)) {
-                continue;
-            }
-            $shoutId = (int) ($arr['id'] ?? 0);
-            $uid = (int) ($arr['userid'] ?? 0);
-            $username = $uid > 0
-                ? ($userDisplayMap[$uid] ?? SafeHtml::fromPlainText(''))
-                : SafeHtml::fromPlainText((string) (__('shoutbox.text_guest')));
-            $mentionsMe = false;
-            $message = Shoutbox::formatMessage((string) ($arr['text'] ?? ''), $currentUserId, $mentionsMe);
-            $editedTime = null;
-            if (! empty($arr['edited_at']) && (int) $arr['edited_at'] > 0) {
-                $editedTime = Shoutbox::formatTime((int) $arr['edited_at'], true);
-            }
-            $items[] = [
-                'time' => Shoutbox::formatTime((int) ($arr['date'] ?? 0), true),
-                'actions' => Shoutbox::actionsData($arr, $currentUserId, $isStaff),
-                'username' => $username,
-                'isGuest' => $uid <= 0,
-                'reactions' => Shoutbox::reactionsData(
-                    $shoutId,
-                    $currentUserId,
-                    is_array($reactionCounts[$shoutId] ?? null) ? $reactionCounts[$shoutId] : [],
-                    is_array($reactionMine[$shoutId] ?? null) ? array_values($reactionMine[$shoutId]) : [],
-                    is_array($reactionUsers[$shoutId] ?? null) ? $reactionUsers[$shoutId] : []
-                ),
-                'mentionsMe' => $mentionsMe,
-                'msgId' => $shoutId,
-                'msgLong' => false,
-                'msgRaw' => (string) ($arr['text'] ?? ''),
-                'msgFormatted' => $message,
-                'editedTime' => $editedTime,
-            ];
-        }
-
-        return $items;
     }
 
     public function shoutboxSse(Request $request): SymfonyResponse
