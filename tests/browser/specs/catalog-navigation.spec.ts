@@ -168,7 +168,7 @@ test.describe('catalog navigation', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/web/torrents?sort=4&type=desc', { waitUntil: 'networkidle' });
+    await page.goto('/web/torrents?sort=4&type=desc&view=list', { waitUntil: 'networkidle' });
     const firstRow = page.locator('.nx-torrents .nxm-trow').first();
 
     for (const pack of ['Classic', 'Unshatter'] as const) {
@@ -280,7 +280,7 @@ test.describe('catalog navigation', () => {
   test('taxonomy chips wait for Apply to submit their filter', async ({
     page,
   }) => {
-    await page.goto('/web/torrents?sort=4&type=desc', { waitUntil: 'networkidle' });
+    await page.goto('/web/torrents?sort=4&type=desc&view=list', { waitUntil: 'networkidle' });
     await expandSearchPanel(page);
 
     const inputs = await page.locator('#ksearchboxmain .nxm-taxonomy-chip__input[name^="medium"]').all();

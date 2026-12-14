@@ -1776,22 +1776,30 @@ a.info:hover span { border: var(--classic-tooltip-border) 1px solid; display: bl
 /* torrents list — row cards */
 .nxm-tlist { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 .nxm-trow {
-    position: relative; display: flex; gap: 12px; align-items: stretch;
-    padding: 8px 10px; border: 1px solid var(--nxm-border);
+    position: relative; display: flex; gap: 14px; align-items: center;
+    padding: 10px 12px 10px 10px; border: 1px solid var(--nxm-border);
     border-radius: var(--nxm-radius); background: var(--nxm-surface);
+    transition: border-color .12s ease;
 }
-.nxm-trow:hover { background: var(--nxm-surface-alt); }
+.nxm-trow:hover { background: var(--nxm-surface-alt); border-color: color-mix(in srgb, var(--nxm-accent) 55%, var(--nxm-border)); }
 .nxm-trow--sticky { border-left: 3px solid var(--nxm-warning); background: color-mix(in srgb, var(--nxm-warning-bg) 35%, var(--nxm-surface)); }
 /* Highlight utilities must stay a light tint on row-cards so accent/muted text keeps WCAG contrast (the old table hid them under per-td surface backgrounds). */
 .nxm-trow.bg-nxm-highlight { background: color-mix(in srgb, var(--nxm-highlight) 15%, var(--nxm-surface)); }
 .nxm-trow.bg-nxm-highlight-ok { background: color-mix(in srgb, var(--nxm-highlight-ok) 15%, var(--nxm-surface)); }
 .nxm-trow:is(.bg-nxm-highlight, .bg-nxm-highlight-ok) :is(a, b, .nxm-trow__meta) { color: var(--nxm-text); }
 .nxm-trow__poster {
-    flex: 0 0 46px; display: grid; place-items: center; align-self: center;
-    min-height: 60px; border-radius: 4px; overflow: hidden;
+    position: relative;
+    flex: 0 0 48px; display: grid; place-items: center; align-self: center;
+    min-height: 64px; border-radius: 8px; overflow: hidden;
     background: var(--nxm-surface-alt); text-decoration: none;
 }
-.nxm-trow__cover { max-width: 46px; max-height: 60px; display: block; }
+.nxm-trow__cover { max-width: 48px; max-height: 64px; display: block; }
+.nxm-trow__freeflag {
+    position: absolute; top: 3px; left: 3px; z-index: 2;
+    font-size: 8.5px; font-style: normal; font-weight: 800; letter-spacing: .04em;
+    background: var(--nxm-success, #1e7a1e); color: var(--nxm-on-success, #fff);
+    padding: 1.5px 5px; border-radius: 4px; line-height: 1.3;
+}
 .nxm-trow__caticon { display: grid; place-items: center; }
 .nxm-trow__main { flex: 1 1 auto; min-width: 0; }
 .nxm-trow__title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
@@ -1810,10 +1818,11 @@ a.info:hover span { border: var(--classic-tooltip-border) 1px solid; display: bl
     border-left: 1px solid var(--nxm-border); padding-left: 12px;
 }
 .nxm-trow__stat {
-    display: flex; flex-direction: column; align-items: center; min-width: 46px;
+    display: flex; flex-direction: column; align-items: center; min-width: 50px;
     padding: 2px 6px; text-decoration: none; color: var(--nxm-text);
     font-variant-numeric: tabular-nums;
 }
+.nxm-trow__stat b { font-size: 1.02em; font-weight: 800; }
 .nxm-trow__stat span { font-size: .72em; color: var(--nxm-muted); text-transform: uppercase; letter-spacing: .04em; }
 .nxm-trow__stat--s b { color: var(--nxm-success); }
 .nxm-trow__stat--l b { color: var(--nxm-danger); }
@@ -2453,7 +2462,7 @@ ul.magic li:hover { background: url("../styles/boli.png") no-repeat; }
 .nxm-grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); }
 
 /* Promotion badges — text chips replacing the pro_* sprite images. */
-.nx-promo { display: inline-block; padding: 0 0.45em; border-radius: 3px; font-size: 0.78em; font-weight: 700; line-height: 1.5; vertical-align: 1px; letter-spacing: 0.02em; color: var(--nxm-on-accent, #fff); }
+.nx-promo { display: inline-block; padding: 1px 0.5em; border-radius: 5px; font-size: 0.72em; font-weight: 800; line-height: 1.5; vertical-align: 1px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--nxm-on-accent, #fff); }
 .nx-promo--free, .nx-promo--twoupfree { background: var(--nxm-success, #1e7a1e); color: var(--nxm-on-success, #fff); }
 .nx-promo--twoup { background: var(--nxm-accent, #1f6fd0); }
 .nx-promo--halfdown, .nx-promo--twouphalfdown, .nx-promo--thirtypercent { background: var(--nxm-warning, #b95c00); color: var(--nxm-on-warning, #fff); }

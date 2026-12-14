@@ -242,7 +242,7 @@ final class TorrentsModernPageTest extends TestCase
         $grid->assertOk();
         $html = (string) $grid->getContent();
         $this->assertStringContainsString('nxm-tgrid', $html);
-        $this->assertStringContainsString('lt-card', $html);
+        $this->assertStringContainsString('nxm-tcard', $html);
         $user->refresh();
         $this->assertSame('grid', $user->torrents_view);
 
