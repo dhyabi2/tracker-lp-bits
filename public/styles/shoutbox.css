@@ -279,3 +279,203 @@ tr:hover .shout-reaction-add,
     margin-left: 4px;
     font-style: italic;
 }
+
+/* ---- V1 messenger layout for the index-page Livewire shoutbox card ---- */
+.sbx-row {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    padding: 5px 8px 5px 4px;
+    border-radius: 8px;
+}
+
+.sbx-row:hover {
+    background: color-mix(in srgb, var(--nxm-surface-alt) 55%, transparent);
+}
+
+.sbx-row.shout-row-grouped {
+    padding-top: 1px;
+    opacity: 1;
+}
+
+.sbx-avcol {
+    flex: none;
+    width: 36px;
+    display: flex;
+    justify-content: center;
+    padding-top: 2px;
+}
+
+.sbx-row .shout-avatar,
+.sbx-row .shout-avatar-spacer {
+    width: 32px;
+    height: 32px;
+    margin-right: 0;
+}
+
+.sbx-row .shout-avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--nxm-surface-alt, rgba(127,127,127,.15));
+}
+
+.sbx-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.sbx-hd {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    line-height: 1.3;
+    flex-wrap: wrap;
+}
+
+.sbx-hd .shout-class-badge {
+    margin-right: 0;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    vertical-align: baseline;
+}
+
+.sbx-time {
+    font-size: 11px;
+    color: var(--nxm-text-dim);
+    white-space: nowrap;
+}
+
+.sbx-text {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+/* reactions as chips under the message text */
+.sbx-rx {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    position: relative;
+}
+
+.sbx-rx .shout-reaction {
+    font-size: 12px;
+    line-height: 1;
+    background: var(--nxm-surface-alt);
+    border: 1px solid var(--nxm-border);
+    border-radius: 99px;
+    padding: 3px 8px;
+    cursor: pointer;
+    color: var(--nxm-text);
+}
+
+.sbx-rx .shout-reaction:hover {
+    border-color: var(--nxm-accent);
+}
+
+.sbx-rx .shout-reaction.active {
+    background: color-mix(in srgb, var(--nxm-accent) 16%, transparent);
+    border-color: color-mix(in srgb, var(--nxm-accent) 45%, transparent);
+}
+
+.sbx-rx .shout-reaction-picker:not(.nx-hidden) {
+    display: inline-flex;
+    top: 100%;
+    left: 0;
+    margin-top: 2px;
+    gap: 2px;
+    background: var(--nxm-surface);
+    border: 1px solid var(--nxm-border);
+    border-radius: 99px;
+    padding: 2px 4px;
+}
+
+/* hover actions — hidden at rest (the V1 hover-reveal), solid once the
+   row is hovered or focused; opacity keeps the buttons in the tab order
+   so keyboard focus reveals them via :focus-within */
+.sbx-act {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity .12s;
+}
+
+.sbx-row:hover .sbx-act,
+.sbx-row:focus-within .sbx-act {
+    opacity: 1;
+}
+
+/* touch devices never hover — keep the actions visible, same pattern
+   as .shout-reaction-add above */
+@media (hover: none) {
+    .sbx-act { opacity: 1; }
+}
+
+.sbx-act .nx-link-btn {
+    font-size: 11px;
+    background: var(--nxm-surface);
+    border: 1px solid var(--nxm-border);
+    border-radius: 6px;
+    padding: 1px 6px;
+}
+
+/* compose row — rounded field look */
+.sbx-input-row input#shbox_text {
+    border: 1px solid var(--nxm-border);
+    background: var(--nxm-surface-alt);
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: var(--nxm-text);
+}
+
+.sbx-input-row input#shbox_text:focus {
+    border-color: var(--nxm-accent);
+    outline: none;
+}
+
+.sbx-input-row .nx-btn {
+    border-radius: 10px;
+}
+
+/* nx-hidden is layered inside nxt.css (tailwind v4 @layer) and loses to
+   the unlayered component rules above — restate the hidden states with
+   higher specificity instead of !important so the JS inline-display
+   toggle on the emoji panel keeps working. */
+.shoutbox-emoji-panel.nx-hidden {
+    display: none;
+}
+
+/* V1 rows are borderless — undo the legacy bordered-log look the generic
+   .nx-shout-log .shoutrow rules paint on every row. */
+.nx-shout-log .shoutrow.sbx-row {
+    border: none;
+    background: transparent;
+    padding: 5px 8px 5px 4px;
+}
+
+.nx-shout-log .shoutrow.sbx-row + .shoutrow.sbx-row {
+    margin-top: 0;
+}
+
+.nx-shout-log .shoutrow.sbx-row.shoutrow-mentions-me {
+    background: rgba(255,196,0,.08);
+}
+
+/* while a row is being edited its controls span the full width — the
+   floating actions would overlap Save/Cancel, and they are useless on a
+   row already in edit mode */
+.sbx-row:has(.shoutbox-editing) .sbx-act {
+    display: none;
+}
+
+/* grouped rows have no header line, so the first text line reaches the
+   top-right corner where the floating actions sit — reserve the space
+   the two small chips occupy instead of letting them cover the text */
+.sbx-row.shout-row-grouped:has(.sbx-act) .sbx-text {
+    padding-right: 84px;
+}
