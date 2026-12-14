@@ -596,7 +596,10 @@ document.addEventListener('click', function (e) {
         return;
     }
 
-    var toggle = e.target && e.target.closest ? e.target.closest('.shout-msg-toggle') : null;
+    // The standalone view binds its own toggle handler on #shoutbox-content
+    // which preventDefaults the click — without this guard the document-level
+    // binding toggles a second time and the message never expands.
+    var toggle = !e.defaultPrevented && e.target && e.target.closest ? e.target.closest('.shout-msg-toggle') : null;
     if (toggle) {
         var msg = toggle.previousSibling;
         while (msg && msg.nodeType === 3) { msg = msg.previousSibling; }
