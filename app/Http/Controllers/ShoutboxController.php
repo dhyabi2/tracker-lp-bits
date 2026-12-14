@@ -119,8 +119,9 @@ class ShoutboxController extends BasePageController
         $prevDayLabel = null;
         foreach ($items as &$item) {
             $ts = (int) ($item['ts'] ?? 0);
-            $item['clock'] = $ts > 0 ? Carbon::createFromTimestamp($ts)->format('H:i') : '';
-            $item['dayLabel'] = $ts > 0 ? Carbon::createFromTimestamp($ts)->translatedFormat('j F') : '';
+            $carbon = $ts > 0 ? Carbon::createFromTimestamp($ts, date_default_timezone_get()) : null;
+            $item['clock'] = $carbon !== null ? $carbon->format('H:i') : '';
+            $item['dayLabel'] = $carbon !== null ? $carbon->translatedFormat('j F') : '';
             $item['newDay'] = $item['dayLabel'] !== $prevDayLabel;
             $prevDayLabel = $item['dayLabel'];
         }
