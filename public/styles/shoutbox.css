@@ -487,6 +487,12 @@ tr:hover .shout-reaction-add,
     padding-right: 84px;
 }
 
+/* the reservation exists for the floating actions, which are hidden in
+   edit mode — give the edit input its width back */
+.sbx-row:has(.shoutbox-editing) .sbx-text {
+    padding-right: 0;
+}
+
 /* history page — filter bar, day dividers, pager */
 .sbx-filter {
     display: flex;
