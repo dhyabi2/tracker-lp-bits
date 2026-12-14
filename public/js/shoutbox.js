@@ -574,10 +574,36 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+function shoutHasReplyInput() {
+    try {
+        if (document.forms && document.forms['shbox'] && document.forms['shbox'].shbox_text) { return true; }
+        if (window.parent && window.parent !== window && window.parent.document
+            && window.parent.document.forms && window.parent.document.forms['shbox']
+            && window.parent.document.forms['shbox'].shbox_text) { return true; }
+    } catch (err) {}
+    return false;
+}
+
 document.addEventListener('click', function (e) {
     var link = e.target && e.target.closest ? e.target.closest('a[data-nick]') : null;
     if (link) {
-        if (typeof shoutReply === 'function') { shoutReply(link.getAttribute('data-nick') || ''); }
+        // Only intercept when a reply input actually exists — on pages
+        // without one (history) the nick links are plain profile links.
+        if (typeof shoutReply === 'function' && shoutHasReplyInput()) {
+            shoutReply(link.getAttribute('data-nick') || '');
+            e.preventDefault();
+        }
+        return;
+    }
+
+    var toggle = e.target && e.target.closest ? e.target.closest('.shout-msg-toggle') : null;
+    if (toggle) {
+        var msg = toggle.previousSibling;
+        while (msg && msg.nodeType === 3) { msg = msg.previousSibling; }
+        if (msg) {
+            var clamped = msg.classList.toggle('shout-msg-clamped');
+            toggle.textContent = clamped ? toggle.getAttribute('data-off') : toggle.getAttribute('data-on');
+        }
         e.preventDefault();
     }
 });
