@@ -83,13 +83,12 @@ body.inframe { overflow-y: scroll; overflow-x: hidden; }
 .shoutrow .shout-msg-toggle {
     font-size: 11px;
     margin-left: 4px;
-    opacity: .65;
     cursor: pointer;
     white-space: nowrap;
 }
 
 .shoutrow .shout-msg-toggle:hover {
-    opacity: 1;
+    text-decoration: underline;
 }
 
 .shoutrow .shout-class-badge {

@@ -6,7 +6,10 @@
         @if ($row->coverSrc !== null)
         <img src="/pic/misc/cover.svg" data-src="{{ $row->coverSrc }}" class="nexus-lazy-load nxm-trow__cover" alt="" />
         @else
-        <span class="nxm-trow__caticon"><x-torrent.category-icon :icon="$row->categoryIcon" :second="$row->secondIcon" /></span>
+        <span class="nxm-trow__caticon"><x-torrent.category-icon :icon="$row->categoryIcon" :second="$row->secondIcon" :no-link="true" /></span>
+        @endif
+        @if ($row->badges->promotion !== null && in_array($row->badges->promotion->cssClass, ['free', 'twoupfree'], true))
+        <i class="nxm-trow__freeflag" aria-hidden="true">{{ $row->badges->promotion->cssClass === 'twoupfree' ? '2× '.__('functions.text_free') : __('functions.text_free') }}</i>
         @endif
     </a>
     <div class="nxm-trow__main">
