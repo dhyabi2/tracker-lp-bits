@@ -252,3 +252,54 @@ Filament is raised to 5.12 closing seven security advisories.
 - Horizon memory limit raised 64 → 128 MB.
 - Demo: composer install ordering fixed, dev dependencies kept,
   heartbeat never hard-fails; laravel/tinker moved to require.
+
+## Upgrade Notes
+
+1. Run `php artisan app:upgrade` (or `php artisan migrate --force`) —
+   one new migration applies: `users.email` becomes unique. **The
+   migration refuses loudly if duplicate emails exist** — if it fails,
+   deduplicate the affected rows and re-run.
+2. **Retired pages:** `mysql_stats`, `mailtest`, `testip`, `usersearch`,
+   `adduser`, `unco`, `increment-bulk` and `clearcache` are gone —
+   update any staff bookmarks/links; user search and creation live in
+   the Filament panel.
+3. **Classic theme:** `classic/theme.css` is merged into `modern.css` —
+   if you maintained per-pack overrides, re-check them against the
+   unified cascade.
+
+### Pending security deprecation — legacy `md5` password hashes
+
+Per ADR 0015 the md5 verification branch is scheduled for removal with
+the amended deadline **2027-04-17** (the original 2026-10-17 deadline
+passed without the production measurement; the maintainer extended it
+by six months — see the ADR 0015 amendment in `AGENTS.md`). The
+measurement step is independent of the deadline and should happen early:
+
+1. Run `php artisan users:legacy-hash-report` on production and record
+   the md5 count here: **TODO (operator)**.
+2. If md5 users are ≤1% of total or all inactive 6+ months, run
+   `php artisan users:force-reset-legacy --apply`, then remove the md5
+   branch in the following release — a near-zero count allows retiring
+   the branch well ahead of the deadline.
+3. If the share is larger, the deadline may only move again through a
+   recorded ADR amendment backed by fresh measurements.
+
+### Post-release checklist for the maintainer
+
+- [ ] Regenerate the previous-release fixture **at the v2.4.0 tag** per
+  the release process above and update `PREVIOUS_RELEASE` in
+  `.github/workflows/ci.yml`.
+- [ ] Run `php artisan users:legacy-hash-report` on production and
+  record the md5 count in the deprecation section above.
+
+## Full Changelog
+
+111 pull requests (#1519–#1632) — too long to enumerate here. Generate
+the per-PR list with:
+
+```bash
+git log --merges --format='%s' v2.3.0..HEAD | grep 'Merge pull request'
+```
+
+The thematic digest above covers all user-facing and operator-facing
+changes.
