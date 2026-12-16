@@ -1,7 +1,7 @@
 <?php
 
-defined('VERSION_NUMBER') || define('VERSION_NUMBER', '2.3.0');
-defined('RELEASE_DATE') || define('RELEASE_DATE', '2026-11-29');
+defined('VERSION_NUMBER') || define('VERSION_NUMBER', '2.4.0');
+defined('RELEASE_DATE') || define('RELEASE_DATE', '2026-12-16');
 defined('IN_TRACKER') || define('IN_TRACKER', false);
 defined('PROJECTNAME') || define('PROJECTNAME', 'NexusPHP');
 defined('NEXUSPHPURL') || define('NEXUSPHPURL', 'https://nexusphp.org');

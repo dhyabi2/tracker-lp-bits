@@ -117,208 +117,138 @@
 
 ## Highlights
 
-**v2.3.0 — 2026-11-29.** Covers `v2.2.2..v2.3.0` — 422 pull
-requests (#1029–#1514) and ~1550 commits.
+**v2.4.0 — 2026-12-16.** Covers `v2.3.0..v2.4.0` — 111 pull
+requests (#1519–#1632) and ~300 commits.
 
-This release completes the legacy-UI modernization wave: every page now
-renders on the shared `x-page` shell, the legacy chrome variant and the
-vendored layui/DataTables assets are gone, and the interactive widgets
-(shoutbox, comments, poll, bookmarks, bbcode editor, expanders) are
-Livewire components. It also ships major security hardening, removes the
-exam/medal/watermark feature set, and retires Laravel Octane — PHP-FPM is
-the only web runtime (ADR 0033).
+This release is a redesign and hardening wave: the shoutbox and the
+torrents listing are rebuilt on a modern visual language, the bbcode
+editor's browser `prompt()`/`alert()` calls are replaced by a native
+dialog layer, eight niche staff/devtool pages are retired in favour of
+Filament and the health endpoints, and a second audit round closes
+transaction, cache and validation findings. On the supply-chain side
+all Docker images now blanket-upgrade apk packages at build time, and
+Filament is raised to 5.12 closing seven security advisories.
 
 ## New Features
 
-- **Modern chrome everywhere (Phases 8–10)**
-  - All page batches (A–D, forum, auth, staff/admin, remaining legacy
-    shells) moved to the shared `x-page` shell with tabs, section cards
-    and `x-std-message`/`x-notice` shells.
-  - Legacy chrome variant removed together with the vendored layui and
-    DataTables assets; CSS cascade unified, Classic/dark themes are
-    design-token driven.
-  - Slim HUD header: one bar, stats in the avatar card, pill navigation,
-    single-row scrollable tabs.
-  - a11y pass: localized chrome strings, semantic notification bell,
-    native `<dialog>` confirms, labelled form fields across bonus shop,
-    upload and usercp.
-
-- **Livewire widget conversion** (ADR 0034 — Livewire is the mechanism
-  for DOM-updating widgets embedded in server-rendered pages)
-  - Shoutbox, torrent/offer comments, poll voting, row bookmark toggle,
-    bbcode editor (shared `livewire:bbcode-editor` with `wire:model`
-    binding), thanks/magic-award rows, file/peer list expanders,
-    description/search-panel/news collapses, upload setlist lookup.
+- **Shoutbox redesign (V1 messenger)**
+  - Row anatomy with avatars, author/class/time header, grouping of
+    consecutive messages by the same author, reaction chips under the
+    text, hover-revealed edit/delete actions with a touch-device
+    fallback.
+  - The same anatomy across all three surfaces: the index card, the
+    standalone history view and the bare ajax view.
+  - History view: day dividers, absolute clock time in the server-local
+    timezone, compact one-line filters with reset, chip pager with a
+    result counter.
+  - Fixed alongside: the emoji panel and reaction pickers were always
+    visible (tailwind layer ordering ate `.nx-hidden`), the standalone
+    more/less toggle and nick-profile links were dead.
 
 - **Torrents listing redesign**
-  - Poster-grid listing view with persisted per-user preference.
-  - Applied-filter chips with remove links and reset-all, redesigned
-    search panel, result count with current sort, friendlier empty state,
-    unified catalog table frame with sort indicators and shared pager.
+  - List view: FREE flag on freeleech posters, uppercase promotion
+    chips, accent hover border, bolder stat figures.
+  - Posters view: horizontal media cards — 84×114 cover, two-line
+    title, badge + category row, meta line, footer with labelled stats
+    and always-visible actions.
+  - Fixed alongside: nested category link inside poster anchors
+    (invalid HTML — browsers tore the outer link).
 
-- **Page redesigns**
-  - Index: Latest Torrents as a cover strip/grid, Slim HUD stats.
-  - Offers: modern list/detail/forms — cards, chips, score bar,
-    collapsible rules, Livewire voting.
-  - Messages: inbox navigation and filters redesign, inline quick reply,
-    compose card with labelled fields and send bar.
-  - Upload: section cards, field hints, collapsed smilies, Livewire
-    setlist lookup + description editor.
-  - Usercp: personal/forum/security/tracker settings as section cards
-    with sticky save bars; 2FA and passkeys restructured.
-  - Bonus shop: grouped cards with balance summary and progress-to-price.
-  - `/web/myhr`: status cards, rule summary and seeding progress.
+- **bbcode editor modernization**
+  - New `layer.prompt()` native-dialog replacement for every browser
+    `prompt()`/`alert()` in auth forms, passkeys, shoutbox and upload.
+  - Multiline prompts preserve line breaks, Enter submits multi-field
+    dialogs, IME composition Enter no longer submits prematurely,
+    multiline selections normalize correctly for URL/list/email tags,
+    `[*]` list formatting handles bulleted and multiline selections.
 
-- **Catalog artwork**
-  - SVG country flags, crisp pixel-art class badges on HiDPI, new sprite
-    icons for the reworked music-tracker category set (Pro Shot /
-    Audience Shot etc.).
+- **User-facing additions**
+  - Ban log: users see their own records, and the ban reason is shown
+    in the login error.
+  - Passkeys: bare-IP access explains why passkeys are unavailable
+    instead of failing mid-ceremony.
+  - Setlist parsing: bare `DD.MM.YYYY` dates, `Artist Live at X`
+    naming, Linkinpedia path revived via public HTML parsing.
 
 ## Removed features
 
-- **Exam/assignment system removed** — `drop_exam_tables` migration drops
-  the exam tables. Export exam data before upgrading if it matters.
-- **Medals removed** — `drop_medals_tables` migration drops the medal
-  tables.
-- **Watermark feature** and the **Chevereto/Lsky image-hosting drivers**
-  removed from attachments.
-- **Retired rank tiers** removed entirely (enum, selects, chips, stats).
-- **reCAPTCHA / Cloudflare Turnstile integrations removed** — the
-  built-in image captcha is the remaining driver; the `RECAPTCHA_*` and
-  `TURNSTILE_*` env keys are gone from `.env.example`.
-- **Crowdin integration** env keys removed.
-- Legacy chrome variant, vendored layui/DataTables, dead public
-  `GET /page` endpoint, the Misc settings section.
+- **Eight niche staff/devtool pages retired** — `mysql_stats`,
+  `mailtest`, `testip`, `usersearch`, `adduser`, `unco`,
+  `increment-bulk` (mass bonus award) and `clearcache`. User search and
+  creation live in the Filament panel; SMTP is covered by the
+  healthcheck; cache flushes happen through deploys.
+- Dead code swept: the error-summary component, the `Progress` helper,
+  the empty `LangRepository`, seven undisplayed Filament widgets, three
+  one-off migration commands duplicated by the upgrade path, verified
+  dead classes/methods, residual GIF sprites and the dead tags feature
+  in `adminName`.
+- Classic theme.css merged into modern.css — one cascade, no per-pack
+  link.
 
 ## Security hardening
 
-- DOM-based HTML sanitizer + signature/BBCode/CSP hardening (phase 2);
-  stage-3 PM render default and downhash flag hardening.
-- GET mutations closed — state changes are POST-only; the last live POST
-  dispatchers (usercp security, offer votes, log modes) retired.
-- Audit fixes: friends IDOR, challenge oracle, FAQ XSS, image bombs,
-  bonus race conditions (TOCTOU locks), passkey cache-key hashing
-  (passkeys no longer appear in cache key names or logs).
-- Privacy: peer IP leak closed, anonymous/strong-privacy API disclosure
-  fixed, RSS cache isolation per user.
-- SSRF: cover-thumbnail fetch pins the validated IP (DNS-rebinding).
-- `returnto` filtering in href/redirect sinks; `SafeReturnUrl` in
-  comment/torrent-edit redirects; `/ajax` no longer leaks internal
-  errors.
-- Monotonic announce counters + forum post authorization hardening.
-- **`SESSION_ENCRYPT=true` by default** — session payloads are encrypted
-  at rest. All existing sessions are invalidated on upgrade: every user
-  is logged out once.
-- Filament resource `canAccess` gates, class-ladder delete gates.
+- **Audit round-2 fixes:** transaction gaps, phantom upsert, Meilisearch
+  error handling, log noise.
+- Auth: passkey registration repaired (int user id TypeError + aaguid
+  column case), old-passkey lookup cache invalidated on reset,
+  mutation-found registration and captcha gaps closed.
+- Bonus: zero-priced shop items hidden (fail-safe on malformed config),
+  shop item indexes stable when entries filter out, userUpdates applied
+  even when the charged amount is zero.
+- `users.email` enforced unique — the migration refuses loudly on
+  existing duplicates.
+- Mid-request user deletion tolerated in partition sync; hit-and-run
+  API validation aligned with the model.
 
-## Performance
+## Supply chain
 
-- Count/list query deduplication on offers, viewforum and mailbox
-  listings; `UserDisplay` row preloading batched on Filament lists and
-  per-row loops.
-- userdetails torrent sections lazy-fetched instead of 5 eager Livewire
-  snapshots; per-row Livewire bookmark icons replaced with fetch toggle.
-- Magic/thanks aggregates cached per torrent.
-- Successful announce/scrape responses now log at debug level (hot-path
-  log volume reduction).
+- **Blanket `apk upgrade` in all image builds** — ends per-package CVE
+  whack-a-mole (busybox/ssl_client CVE-2026-140044, four openssl CVEs
+  fixed this way in php + openresty images).
+- Base images refreshed: php alpine 3.24 → 3.25, openresty latest.
+- **Filament 5.8.4 → 5.12.3** — closes 7 composer-audit advisories;
+  Livewire assets republished, repositories resolved lazily in
+  EditSetting.
+- nesbot/carbon 3.15.1 → 3.15.2 — quadratic-time CVE fixes.
+
+## UI & accessibility
+
+- Dark-mode contrast fixes: `a.nx-btn` contrast on hover, light-mode
+  `--classic-*` promotion text darkened to WCAG AA, calendar filler-day
+  contrast, the shoutbox more/less toggle no longer relies on opacity
+  dimming (axe color-contrast).
+- Grid download icon carries an aria-label (role=img without a name).
+- Shoutbox avatars/class badges restored after row CSS unscoped from
+  `td`; grouped rows reserve padding for floating actions; editing a
+  row releases that padding.
+- Asset loading: sprites.css skipped on auth pages, nx-layer.js moved
+  to the footer, asset mtime cached.
+
+## Architecture & testing
+
+- **SafeHtml provenance typing** — three batches: bbcode pipeline
+  internals retyped, staff/tooltip trust provenance reclassified,
+  cached renders use `fromRenderedContent`, bonus/hit-and-run/torrent
+  structure/tag/forum-moderators chains provenance-typed. The VERSION
+  constant is markup-bearing by design and stays `fromTrustedHtml`.
+- View-model array shapes pinned (pager element 6, details flags,
+  forum tooltips); repository contracts synced per ADR 0006.
+- **Pre-release e2e harness formalized** — functional flows + 4-theme
+  screenshot matrix + supplementary probes with a self-contained HTML
+  report; stale specs fixed to real URLs, selectors and evaluation
+  order (messages send was a false negative, shoutboxlog is read-only,
+  GET /logout intentionally does not log out).
+- Mutation gate raised 60/60 → 65/65 for services+auth; browser
+  fixture users seeded with argon2id hashes; legacy route inventory and
+  mixed-props ratchets added.
+- JavaScript hygiene: global `$()`, IE8 `attachEvent`, Opera Presto
+  sniffing and implicit globals removed from site.js.
 
 ## Platform & operations
 
-- **Octane/RoadRunner removed (ADR 0033)** — PHP-FPM is the only web
-  runtime. Custom Octane deployments must migrate to the Compose stack.
-- `LOG_FILE` defaults to `php://stdout`; `TIMEZONE` env value renamed
-  (`Asia/Shanghai`); `ALLOW_LEGACY_COOKIE_FALLBACK` retired.
-- Local JS/CSS appends are cache-versioned with `?v=filemtime`.
-- Shim-hit metrics: `/ajax` shim hits counted per action and legacy-URI
-  shim hits per route+status — telemetry for the eventual retirement of
-  the compatibility layer.
-- Responsive hardening: fixed-width shells capped, code blocks scroll.
-- 20 new migrations since v2.2.2 (plus the removal of the
-  deleted medal/exam create-migrations).
-
-## Architecture (internal)
-
-- ~230 refactoring commits: controllers/services/repositories/views/DI
-  decomposition, `BonusService` split into focused exchange services,
-  `ForumPostingService` extracted, typed view models completed for forum,
-  usercp, torrent list/search and bonus pages (ADR 0021–0028).
-- Legacy-lang cleanup: 18 `refactor(lang)` commits — dead keys removed,
-  staff/unconfirmed pages localized.
-- Architecture ratchets at zero for raw output, `@php` blocks, inline
-  handlers, superglobals, `<table>` layout tags and trusted-HTML surface
-  in views.
-
-## Fixes
-
-219 `fix` commits since v2.2.2. Notable themes: bbcode `[list=1]`
-parsing, attachment path/callback handling, pluralization, passkey cache
-invalidation, invitee pending counts, bonus atomicity, category rework
-follow-ups, Docker/CI deflaking, dependency CVE bumps (symfony,
-league/csv).
-
-## Upgrade Notes
-
-**Before upgrading: take a full backup** (`php artisan backup:all`).
-The exam and medal tables are dropped by migration — export them first
-if the data matters.
-
-1. Run `php artisan app:upgrade` (or `php artisan migrate --force`) —
-   20 new migrations apply, including the exam/medal table drops.
-2. **Sessions:** `SESSION_ENCRYPT=true` is the new default — all users
-   are logged out once on upgrade. This is expected, not a bug.
-3. **`.env` housekeeping:** remove `RECAPTCHA_*`, `TURNSTILE_*`,
-   `CROWDIN_*` and `ALLOW_LEGACY_COOKIE_FALLBACK` (dead keys); note
-   `LOG_FILE` now defaults to `php://stdout` and `TIMEZONE` uses the
-   `Asia/Shanghai` form. `app:upgrade` merges new keys automatically.
-4. **Octane deployments:** if you run a custom RoadRunner/Octane setup,
-   migrate to the FPM Compose stack — the Octane packages and config are
-   removed.
-5. **Captcha:** third-party captcha drivers are removed; verify the
-   image captcha renders on signup/login after upgrade.
-6. **Categories:** the category set was reworked for the music-tracker
-   lineup — review category assignments on existing torrents/offers if
-   you customized categories.
-7. **Chrome:** the legacy chrome variant is removed — every page renders
-   on the modern shell. If you maintained custom stylesheet overrides
-   against the legacy markup, re-check them against the `x-page` shell.
-
-### Pending security deprecation — legacy `md5` password hashes
-
-Per ADR 0015 the md5 verification branch is scheduled for removal with
-the amended deadline **2027-04-17** (the original 2026-10-17 deadline
-passed without the production measurement; the maintainer extended it
-by six months — see the ADR 0015 amendment in `AGENTS.md`). The
-measurement step is independent of the deadline and should happen early:
-
-1. Run `php artisan users:legacy-hash-report` on production and record
-   the md5 count here: **TODO (operator)**.
-2. If md5 users are ≤1% of total or all inactive 6+ months, run
-   `php artisan users:force-reset-legacy --apply`, then remove the md5
-   branch in the following release — a near-zero count allows retiring
-   the branch well ahead of the deadline.
-3. If the share is larger, the deadline may only move again through a
-   recorded ADR amendment backed by fresh measurements.
-
-### Post-release checklist for the maintainer
-
-- [x] Regenerate the previous-release fixture **at the v2.3.0 tag** per
-  the release process above and update `PREVIOUS_RELEASE` in
-  `.github/workflows/ci.yml` — done in commit `b55b86adb`: the snapshot
-  carries exactly the tag's 243 migrations (verified row-by-row against
-  `git ls-tree v2.3.0`), and the `Migration upgrade (previous release →
-  HEAD)` CI job is green on the real v2.3.0 → HEAD path again after
-  three skipped cycles.
-- [ ] Run `php artisan users:legacy-hash-report` on production and
-  record the md5 count in the deprecation section above.
-
-## Full Changelog
-
-422 pull requests (#1029–#1514) — too long to enumerate here. Generate
-the per-PR list with:
-
-```bash
-git log --merges --format='%s' v2.2.2..HEAD | grep 'Merge pull request'
-```
-
-The thematic digest above covers all user-facing and operator-facing
-changes.
+- Dev docker: compiled views chowned to www-data after the entrypoint
+  `view:cache` warmup (root-owned cache previously broke recompilation
+  with `touch(): Utime failed` 500s on edited templates).
+- Horizon memory limit raised 64 → 128 MB.
+- Demo: composer install ordering fixed, dev dependencies kept,
+  heartbeat never hard-fails; laravel/tinker moved to require.
