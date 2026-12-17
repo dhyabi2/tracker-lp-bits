@@ -8,6 +8,7 @@ use App\Models\Peer;
 use App\Models\Poll;
 use App\Models\User;
 use App\Models\UserActivity;
+use App\Repositories\PostRepository;
 use App\Repositories\UserRepository;
 use App\Support\UserPartitionSync;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -124,7 +125,7 @@ final class ModelAuditRegressionTest extends TestCase
         $user = User::factory()->create();
         DB::table('user_activity')->where('user_id', $user->getKey())->delete();
 
-        app(\App\Repositories\PostRepository::class)->updateLastCatchup((int) $user->getKey(), 456);
+        app(PostRepository::class)->updateLastCatchup((int) $user->getKey(), 456);
 
         $this->assertSame(456, (int) DB::table('users')->where('id', $user->getKey())->value('last_catchup'));
         $this->assertSame(456, (int) DB::table('user_activity')->where('user_id', $user->getKey())->value('last_catchup'));
