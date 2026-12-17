@@ -43,15 +43,22 @@ final class TorrentBookmarkService
             return 'failed';
         }
 
-        $bookmark = $this->bookmarkRepository->findByUserAndTorrent($userId, $torrentId);
+        // Audit R5: the read-then-write toggle is serialized on the user
+        // row — two concurrent toggles of the same pair used to both see
+        // "absent" and merge into one insert instead of cancelling out.
+        $status = DB::transaction(function () use ($userId, $torrentId) {
+            DB::table('users')->where('id', $userId)->lockForUpdate()->value('id');
+            $bookmark = $this->bookmarkRepository->findByUserAndTorrent($userId, $torrentId);
 
-        if ($bookmark) {
-            $this->bookmarkRepository->deleteById((int) $bookmark->id, $userId);
-            $status = 'deleted';
-        } else {
+            if ($bookmark) {
+                $this->bookmarkRepository->deleteById((int) $bookmark->id, $userId);
+
+                return 'deleted';
+            }
             $this->bookmarkRepository->insertForUser($userId, $torrentId);
-            $status = 'added';
-        }
+
+            return 'added';
+        });
 
         if ($this->cache !== null) {
             $this->cache->forget('user_'.$userId.'_bookmark_array');

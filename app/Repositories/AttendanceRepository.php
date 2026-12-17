@@ -225,7 +225,11 @@ class AttendanceRepository extends BaseRepository
             throw new \LogicException(Locale::trans('attendance.target_date_can_no_be_retroactive', ['date' => $dateStr], null));
         }
         $now = Carbon::now();
-        if ($date->gte($now) || $now->diffInDays($date, true) > Attendance::MAX_RETROACTIVE_DAYS) {
+        // Audit A1: the window is measured in calendar days, not in
+        // fractional time distance — the calendar offers the 30th day back
+        // but the fractional diff (30.5 at noon) used to reject it.
+        $daysBack = (int) $date->copy()->startOfDay()->diffInDays($now->copy()->startOfDay());
+        if ($date->gte($now) || $daysBack > Attendance::MAX_RETROACTIVE_DAYS) {
             throw new \LogicException(Locale::trans('attendance.target_date_can_no_be_retroactive', ['date' => $date->format('Y-m-d')], null));
         }
 

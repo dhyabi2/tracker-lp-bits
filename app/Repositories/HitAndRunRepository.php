@@ -274,11 +274,14 @@ class HitAndRunRepository extends BaseRepository
         return SafeHtml::fromPlainText('');
     }
 
-    public function countForUser(int $userId, string|int $status): int
+    public function countForUser(int $userId, string|int $status, ?int $searchId = null): int
     {
+        // Audit H1: the count must apply the same id filter as the row
+        // query — otherwise the paginator offers pages of nothing.
         return HitAndRun::query()
             ->where('uid', $userId)
             ->where('status', $status)
+            ->when($searchId !== null, fn ($query) => $query->where('id', $searchId))
             ->count();
     }
 

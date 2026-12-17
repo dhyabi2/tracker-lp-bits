@@ -158,11 +158,15 @@ class NexusCache
             return 0;
         }
         $redis = $this->redis;
+        // Audit K3: the return value counts every removed key — with
+        // AllLang it used to report only the base key while the localized
+        // variants were dropped silently, making deletion success
+        // indistinguishable from a no-op.
         $deleted = (int) RedisGuard::attempt(fn () => $redis->del($Key), 0);
         if ($AllLang) {
             $langfolder_array = $this->langFolders();
             foreach ($langfolder_array as $lf) {
-                RedisGuard::attempt(fn () => $redis->del($lf.'_'.$Key));
+                $deleted += (int) RedisGuard::attempt(fn () => $redis->del($lf.'_'.$Key), 0);
             }
         }
 
@@ -206,7 +210,16 @@ class NexusCache
      */
     protected function serialize($value)
     {
-        return is_numeric($value) && ! in_array($value, [INF, -INF]) && ! is_nan((float) $value) ? $value : serialize($value);
+        // Audit K2: is_numeric() also matched numeric STRINGS — "007" came
+        // back as int 7. Only genuine int/float values ride the raw path;
+        // strings always round-trip through serialize() with their type
+        // intact. Existing raw numeric keys stay readable because they
+        // were genuine numbers when written.
+        if ((is_int($value) || is_float($value)) && ! in_array($value, [INF, -INF]) && ! is_nan((float) $value)) {
+            return $value;
+        }
+
+        return serialize($value);
     }
 
     /**
