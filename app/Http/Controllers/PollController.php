@@ -12,6 +12,7 @@ use App\Http\Requests\PollUpdateRequest;
 use App\Http\Requests\PollVoteRequest;
 use App\Http\Resources\PollResource;
 use App\Models\Poll;
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Repositories\IndexRepository;
 use App\Repositories\PollRepository;
 use App\Support\Cache\NexusCache;
@@ -42,6 +43,7 @@ class PollController extends BasePageController
         IndexRepository $indexRepository,
         ActorContext $actor,
         ?NexusCache $cache,
+        private readonly BonusLedgerServiceInterface $ledger,
     ) {
         $this->pollRepository = $pollRepository;
         $this->indexRepository = $indexRepository;
@@ -324,6 +326,12 @@ class PollController extends BasePageController
             $this->cache->forget('current_poll_content');
             $this->cache->forget('current_poll_result', true);
         }
+
+        // Audit P5: the API channel awards the vote bonus exactly like the
+        // web one — the unique key in recordPollVote already guards
+        // against double-award on retries.
+        $pollvoteBonus = \App\Support\Config\SiteConfig::current()->bonus->pollVote();
+        $this->ledger->award($userId, (float) $pollvoteBonus, \App\Enums\BusinessType::POLL_VOTE, 'Poll vote');
 
         return $this->success(['success' => true], 'Vote recorded');
     }

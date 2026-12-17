@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Tests\Integration\Http\Controllers;
 
 use App\DTOs\Auth\ActorContext;
+use App\Enums\BusinessType;
 use App\Http\Controllers\PollController;
 use App\Http\Requests\PollStoreRequest;
 use App\Http\Requests\PollUpdateRequest;
 use App\Http\Requests\PollVoteRequest;
 use App\Models\Poll;
+use App\Models\User;
 use App\Repositories\IndexRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
@@ -142,6 +146,50 @@ final class PollControllerTest extends TestCase
         $result = $controller->vote($request);
 
         $this->assertSame(0, $result['ret']);
+    }
+
+    public function test_vote_awards_bonus_like_the_web_channel(): void
+    {
+        // Audit P5 regression: an API vote must credit the poll-vote bonus
+        // exactly like the web channel.
+        $poll = Poll::factory()->create([
+            'question' => 'Bonus test',
+            'option0' => 'Yes',
+            'option1' => 'No',
+        ]);
+
+        /** @var User $voter */
+        $voter = User::factory()->create();
+        $currentUser = ['id' => $voter->getKey(), 'username' => $voter->username];
+        app(CurrentUser::class)->set($currentUser);
+        app()->instance(ActorContext::class, $this->actor($currentUser));
+
+        $indexRepo = Mockery::mock(IndexRepository::class);
+        $indexRepo->shouldReceive('hasVoted')->once()->andReturn(false);
+        $indexRepo->shouldReceive('recordPollVote')->once()->andReturn(true);
+        app()->instance(IndexRepository::class, $indexRepo);
+        app()->instance(NexusCache::class, null);
+
+        $controller = app(PollController::class);
+        $request = PollVoteRequest::create('/api/polls/vote', 'POST', [
+            'poll_id' => $poll->id,
+            'choice' => 0,
+        ]);
+        $request->setContainer(app());
+        $request->setRedirector(app('redirect'));
+        $request->validateResolved();
+
+        $before = (float) DB::table('users')->where('id', $voter->getKey())->value('seedbonus');
+        $result = $controller->vote($request);
+        $after = (float) DB::table('users')->where('id', $voter->getKey())->value('seedbonus');
+
+        $this->assertSame(0, $result['ret']);
+        $expected = (float) SiteConfig::current()->bonus->pollVote();
+        $this->assertEqualsWithDelta($before + $expected, $after, 0.001);
+        $this->assertDatabaseHas('bonus_logs', [
+            'uid' => $voter->getKey(),
+            'business_type' => BusinessType::POLL_VOTE->value,
+        ]);
     }
 
     public function test_vote_records_blank_vote_255(): void
