@@ -303,6 +303,12 @@ final class ForumPostingService implements ForumPostingServiceInterface
         $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');
         $this->cacheDelete('topic_'.$topicid.'_post_count');
         $this->cacheDelete('user_'.$userid.'_post_count');
+        // Audit K7: the two global totals otherwise drift for up to a day
+        // (96400/96500 s TTLs) after every post or topic.
+        $this->cacheDelete('total_posts_count');
+        if ($type === 'new') {
+            $this->cacheDelete('total_topics_count');
+        }
 
         $headerstr = '/forums?action=viewtopic&topicid='.$topicid;
 

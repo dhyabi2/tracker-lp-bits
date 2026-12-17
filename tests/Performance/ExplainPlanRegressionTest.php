@@ -354,7 +354,7 @@ final class ExplainPlanRegressionTest extends TestCase
         Topic::factory()->create(['lastpost' => 1]);
 
         $queries = $this->captureQueries(
-            fn () => app(TopicRepository::class)->getUnreadTopics($user->id, 0, null, 100)
+            fn () => app(TopicRepository::class)->getUnreadTopics((int) $user->getKey(), 0, null, 100)
         );
 
         $plan = $this->explainFirstForTable($queries, 'topics', 'unread forum topics');
