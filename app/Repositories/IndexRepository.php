@@ -224,7 +224,7 @@ class IndexRepository
 
         Cache::forget($this->cacheKey('poll_voted', [(string) $pollId, (string) $userId]));
         Cache::forget($this->cacheKey('poll_user_vote', [(string) $pollId, (string) $userId]));
-        Cache::forget($this->cacheKey('poll_results', [(string) $pollId]));
+        PollRepository::clearPollResultCaches($pollId);
 
         return true;
     }

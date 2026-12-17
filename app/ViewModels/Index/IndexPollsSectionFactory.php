@@ -71,10 +71,12 @@ final class IndexPollsSectionFactory
         $bars = [];
         $totalVotes = '';
         if ($uservote !== null) {
-            $results = $this->cache->get('current_poll_result');
+            // Results are keyed by poll id — a poll-agnostic key would
+            // serve the previous poll's bars under the new one's options.
+            $results = $this->cache->get('current_poll_result_'.$pollid);
             if ($results === false || $results === null) {
                 $results = $this->indexRepository->getPollResults($pollid);
-                $this->cache->put('current_poll_result', $results, 3652);
+                $this->cache->put('current_poll_result_'.$pollid, $results, 3652);
             }
             $tvotes = array_sum(array_column($results, 'count'));
             foreach ($results as $item) {

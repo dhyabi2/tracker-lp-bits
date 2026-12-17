@@ -8,6 +8,7 @@ use App\Exceptions\NexusException;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\BookmarkRepository;
+use App\Support\Cache\NexusCache;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
@@ -57,6 +58,47 @@ final class BookmarkRepositoryTest extends TestCase
         ]);
 
         return Torrent::query()->findOrFail($id);
+    }
+
+    public function test_add_invalidates_cached_bookmark_array(): void
+    {
+        // Audit K4 regression: with the bookmark id list warmed, an API add
+        // must drop the key — otherwise isBookmarked stays false for the
+        // key's 132 800 s TTL.
+        /** @var User $user */
+        $user = User::factory()->create();
+        $torrent = Torrent::factory()->create(['owner' => $user->getKey()]);
+        $key = 'user_'.$user->getKey().'_bookmark_array';
+        NexusCache::instance()?->put($key, [], 60);
+
+        $this->repository->add($user, $torrent->getKey());
+
+        $this->assertNull($this->nexusCacheGet($key));
+    }
+
+    public function test_remove_invalidates_cached_bookmark_array(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $torrent = Torrent::factory()->create(['owner' => $user->getKey()]);
+        $this->repository->add($user, $torrent->getKey());
+        $key = 'user_'.$user->getKey().'_bookmark_array';
+        NexusCache::instance()?->put($key, [$torrent->getKey()], 60);
+
+        $this->repository->remove($user, $torrent->getKey());
+
+        $this->assertNull($this->nexusCacheGet($key));
+    }
+
+    private function nexusCacheGet(string $key): mixed
+    {
+        $cache = NexusCache::instance();
+        if ($cache === null) {
+            $this->markTestSkipped('NexusCache unavailable');
+        }
+        $value = $cache->get($key);
+
+        return $value === false ? null : $value;
     }
 
     public function test_add_throws_when_torrent_does_not_exist(): void

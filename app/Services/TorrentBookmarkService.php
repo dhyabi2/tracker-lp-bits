@@ -45,7 +45,7 @@ final class TorrentBookmarkService
         $bookmark = $this->bookmarkRepository->findByUserAndTorrent($userId, $torrentId);
 
         if ($bookmark) {
-            $this->bookmarkRepository->deleteById((int) $bookmark->id);
+            $this->bookmarkRepository->deleteById((int) $bookmark->id, $userId);
             $status = 'deleted';
         } else {
             $this->bookmarkRepository->insertForUser($userId, $torrentId);

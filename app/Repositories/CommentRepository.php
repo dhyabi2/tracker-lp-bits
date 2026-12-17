@@ -9,6 +9,7 @@ use App\Models\Comment;
 use App\Models\Offer;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Support\Cache;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -181,6 +182,13 @@ class CommentRepository
 
             User::query()->where('id', $userId)->update(['last_comment' => Carbon::now()]);
         });
+
+        if ($typeMap !== null && $parentId > 0) {
+            // Invalidate from the single write path — the API channel used
+            // to skip this, so cards served the previous comment for the
+            // key's full TTL.
+            Cache::forgetWithLocales($type.'_'.$parentId.'_last_comment_content');
+        }
 
         return $comment;
     }

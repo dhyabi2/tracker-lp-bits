@@ -8,6 +8,7 @@ use App\Exceptions\NexusException;
 use App\Models\Bookmark;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Support\Cache\NexusCache;
 use App\Support\Locale;
 use App\Support\Logger;
 use Illuminate\Database\QueryException;
@@ -41,6 +42,8 @@ class BookmarkRepository extends BaseRepository
             throw $e;
         }
 
+        $this->invalidateBookmarkArrayCache((int) $user->id);
+
         return $result;
     }
 
@@ -59,6 +62,7 @@ class BookmarkRepository extends BaseRepository
         }
         Logger::writeWithContext((string) "going to remove bookmark of torrent: {$torrentId}", (string) 'info', (bool) false);
         $record->delete();
+        $this->invalidateBookmarkArrayCache((int) $user->id);
 
         return true;
     }
@@ -83,15 +87,28 @@ class BookmarkRepository extends BaseRepository
      */
     public function insertForUser(int $userId, int $torrentId): bool
     {
-        return DB::table('bookmarks')->insertOrIgnore([
+        $inserted = DB::table('bookmarks')->insertOrIgnore([
             'torrentid' => $torrentId,
             'userid' => $userId,
         ]) === 1;
+        if ($inserted) {
+            $this->invalidateBookmarkArrayCache($userId);
+        }
+
+        return $inserted;
     }
 
-    public function deleteById(int $id): void
+    public function deleteById(int $id, int $userId): void
     {
         DB::table('bookmarks')->where('id', $id)->delete();
+        $this->invalidateBookmarkArrayCache($userId);
+    }
+
+    private function invalidateBookmarkArrayCache(int $userId): void
+    {
+        // Every mutation channel must drop the cached id list — the API
+        // path used to skip it, hiding fresh bookmarks for up to 132 800 s.
+        NexusCache::instance()?->forget('user_'.$userId.'_bookmark_array');
     }
 
     /**

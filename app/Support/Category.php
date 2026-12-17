@@ -178,7 +178,9 @@ final class Category
         $audiocodec = $row['audiocodec'] ?? '';
         $mode = $row['search_box_id'] ?? 0;
 
-        $cacheKey = 'secondicon_'.$source.'_'.$medium.'_'.$codec.'_'.$standard.'_'.$processing.'_'.$audiocodec.'_content';
+        // The query filters by search box (mode), so the key must carry it —
+        // otherwise one section's icon leaks into another for up to 600 s.
+        $cacheKey = 'secondicon_'.$source.'_'.$medium.'_'.$codec.'_'.$standard.'_'.$processing.'_'.$audiocodec.'_'.(int) $mode.'_content';
         $sirow = $cache !== null ? $cache->get($cacheKey) : false;
 
         if ($sirow === false) {
