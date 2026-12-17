@@ -52,7 +52,10 @@ class CommentController extends Controller
             'request' => $request->request_id,
             'anonymous' => $request->boolean('anonymous'),
         ];
-        $data = array_filter($data);
+        // Audit C1: bare array_filter drops every falsy value — the
+        // perfectly valid comment text "0" vanished before insert while
+        // the parent counter still incremented. Only null means absent.
+        $data = array_filter($data, fn ($value) => $value !== null);
         $dataType = $data['type'] ?? '';
         foreach ($allTypes as $type) {
             if ($dataType == $type && empty($data[$type])) {

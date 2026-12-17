@@ -122,13 +122,19 @@ class MyController extends Controller
         }
 
         $q = htmlspecialchars((string) ($request->query('q') ?? ''));
+        $searchId = $q === '' ? null : (int) $q;
+        // Audit H1: count and rows share the id filter, and the pager
+        // links keep q so page 2 doesn't silently drop the search.
+        if ($q !== '') {
+            $pagerParams['q'] = $q;
+            $queryString = http_build_query($pagerParams);
+        }
 
-        $rescount = $this->hitAndRunRepository->countForUser($userid, $status);
+        $rescount = $this->hitAndRunRepository->countForUser($userid, $status, $searchId);
         [, , $limit, $offset, $pageSize, , $pager] = Pagination::pager(50, $rescount, sprintf('?%s&', $queryString));
 
         $list = [];
         if ($rescount > 0) {
-            $searchId = $q === '' ? null : (int) $q;
             $list = $this->hitAndRunRepository->paginateForUser($userid, $status, $offset, $pageSize, $searchId);
         }
 

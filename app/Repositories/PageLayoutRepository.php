@@ -132,11 +132,33 @@ class PageLayoutRepository extends BaseRepository implements PageLayoutRepositor
     /** @param  array<string, mixed>  $data */
     public function updateUser(int $userId, array $data): void
     {
-        DB::table('users')->where('id', $userId)->update($data);
-        // DB::table bypasses the partition observer — the batched
-        // flushAccess() writes include last_access (user_activity)
-        // and page (user_preferences).
-        UserPartitionSync::sync($userId, $data);
+        // Audit U2: last_access is monotone — a slow older request must
+        // not overwrite a newer timestamp when it terminates last. It is
+        // split from the batch and written forward-only on both tables;
+        // everything else keeps last-write-wins semantics.
+        $lastAccess = $data['last_access'] ?? null;
+        unset($data['last_access']);
+
+        if ($data !== []) {
+            DB::table('users')->where('id', $userId)->update($data);
+            // DB::table bypasses the partition observer — the batched
+            // flushAccess() writes include last_access (user_activity)
+            // and page (user_preferences).
+            UserPartitionSync::sync($userId, $data);
+        }
+
+        if (is_string($lastAccess) && $lastAccess !== '') {
+            $forwardOnly = function ($query) use ($lastAccess) {
+                $query->whereNull('last_access')->orWhere('last_access', '<', $lastAccess);
+            };
+            DB::table('users')->where('id', $userId)->where($forwardOnly)->update(['last_access' => $lastAccess]);
+            $mirrorTouched = DB::table('user_activity')->where('user_id', $userId)->where($forwardOnly)->update(['last_access' => $lastAccess]);
+            if ($mirrorTouched === 0 && DB::table('user_activity')->where('user_id', $userId)->doesntExist()) {
+                // Mirror row missing entirely — the conditional update can
+                // never insert it; fall back to the upserting sync.
+                UserPartitionSync::sync($userId, ['last_access' => $lastAccess]);
+            }
+        }
     }
 
     /**

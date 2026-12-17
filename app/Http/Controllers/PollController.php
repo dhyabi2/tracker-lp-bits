@@ -108,12 +108,16 @@ class PollController extends BasePageController
         }
 
         $pollid = (int) $request->input('pollid', 0);
-        $question = htmlspecialchars((string) $request->input('question', ''));
-        $returnto = htmlspecialchars((string) $request->input('returnto', ''));
+        // Audit P4: store the raw text — output is escaped by Blade at
+        // render time. Pre-encoding here double-encoded entities into the
+        // column and inflated length past the 40-char limit, unlike the
+        // API channel which never pre-encodes.
+        $question = (string) $request->input('question', '');
+        $returnto = (string) $request->input('returnto', '');
 
         $options = [];
         for ($i = 0; $i <= 19; $i++) {
-            $options["option{$i}"] = htmlspecialchars((string) $request->input("option{$i}", ''));
+            $options["option{$i}"] = (string) $request->input("option{$i}", '');
         }
 
         if ($question === '' || $options['option0'] === '' || $options['option1'] === '') {
