@@ -286,9 +286,9 @@ measurement step is independent of the deadline and should happen early:
 
 ### Post-release checklist for the maintainer
 
-- [ ] Regenerate the previous-release fixture **at the v2.4.0 tag** per
+- [x] Regenerate the previous-release fixture **at the v2.4.0 tag** per
   the release process above and update `PREVIOUS_RELEASE` in
-  `.github/workflows/ci.yml`.
+  `.github/workflows/ci.yml`. Done in #1634.
 - [ ] Run `php artisan users:legacy-hash-report` on production and
   record the md5 count in the deprecation section above.
 
