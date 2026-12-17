@@ -161,7 +161,7 @@ final class MessageMailboxServiceTest extends TestCase
         $this->assertStringContainsString('editmailboxes', $response->getTargetUrl());
         $this->assertSame('Old Renamed', DB::table('pmboxes')->where('id', $oldBox)->value('name'));
         $this->assertSame('New', DB::table('pmboxes')->where('id', $newBox)->value('name'));
-        $this->assertNotNull(Message::query()->find($message->id));
+        $this->assertNotNull(Message::query()->find($message->getKey()));
     }
 
     public function test_emptied_edit_field_deletes_mailbox(): void
