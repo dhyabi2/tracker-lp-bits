@@ -105,7 +105,7 @@ jobs:
     # PREVIOUS_RELEASE must be updated (and the snapshot regenerated) with
     # each tagged release — see release-notes.md.
     env:
-      PREVIOUS_RELEASE: v2.3.0
+      PREVIOUS_RELEASE: v2.4.0
       UPGRADE_DB: nexusphp_upgrade_testing
       FRESH_DB: nexusphp_fresh_testing
 
