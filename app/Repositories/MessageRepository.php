@@ -173,7 +173,14 @@ class MessageRepository extends BaseRepository
 
     public function store(StoreMessageDto $dto): Message
     {
-        return Message::query()->create($dto->toArray());
+        // Same write path as add() — the API channel used to skip the
+        // receiver's inbox-count invalidation and the created event.
+        $data = $dto->toArray();
+        Cache::clearInboxCount((int) $data['receiver']);
+        $message = Message::query()->create($data);
+        event(new MessageCreated($message));
+
+        return $message;
     }
 
     /**

@@ -262,7 +262,7 @@ class PollController extends BasePageController
      */
     public function destroy(Poll $poll): array
     {
-        $poll->delete();
+        $this->pollRepository->deletePoll((int) $poll->id);
 
         return $this->success(['success' => true], 'Poll deleted');
     }

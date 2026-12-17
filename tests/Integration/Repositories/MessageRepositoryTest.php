@@ -6,6 +6,7 @@ namespace Tests\Integration\Repositories;
 
 use App\Contracts\Repositories\ToolRepositoryInterface;
 use App\DTOs\Message\StoreMessageDto;
+use App\Events\MessageCreated;
 use App\Models\Message;
 use App\Models\User;
 use App\Repositories\MailboxRepository;
@@ -13,7 +14,9 @@ use App\Repositories\MessageRepository;
 use App\Repositories\StaffMessageRepository;
 use App\Services\PermissionChecker;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -499,5 +502,30 @@ final class MessageRepositoryTest extends TestCase
             'location' => 1,
             'saved' => 0,
         ], $overrides));
+    }
+
+    public function test_store_invalidates_receiver_inbox_count_and_fires_event(): void
+    {
+        // Audit K5 regression: the API send path must invalidate the
+        // receiver's cached inbox/unread counts exactly like the web path.
+        $receiver = User::factory()->create();
+        $sender = User::factory()->create();
+        Cache::put('user_'.$receiver->getKey().'_inbox_count', 0, 900);
+        Event::fake([MessageCreated::class]);
+
+        $dto = new StoreMessageDto(
+            receiver: (int) $receiver->getKey(),
+            subject: 'hello',
+            msg: 'body',
+            sender: (int) $sender->getKey(),
+            added: now()->toDateTimeString(),
+            unread: true,
+            location: 1,
+            saved: false,
+        );
+        $this->repository->store($dto);
+
+        $this->assertNull(Cache::get('user_'.$receiver->getKey().'_inbox_count'));
+        Event::assertDispatched(MessageCreated::class);
     }
 }

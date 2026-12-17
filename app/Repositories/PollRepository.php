@@ -10,14 +10,11 @@ use App\Support\Cache\NexusCache;
 use App\Support\Html\SafeHtml;
 use App\Support\UserDisplay;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class PollRepository
 {
-    public function __construct(
-        private readonly ?NexusCache $cache = null,
-    ) {}
-
     /**
      * @return array<string, mixed>|null
      */
@@ -42,16 +39,36 @@ class PollRepository
     }
 
     /**
+     * Audit P1: one owner for poll cache invalidation. The read side spans
+     * two independent levels — NexusCache (`current_poll_content`, per-poll
+     * `current_poll_result_{id}`) and the Laravel store (`index_repo:*`) —
+     * and every mutation channel (web createOrUpdate, API create/delete,
+     * votes) must drop both, or the previous poll re-serves for up to 7226 s.
+     */
+    public static function clearPollContentCaches(): void
+    {
+        $cache = NexusCache::instance();
+        $cache?->forget('current_poll_content');
+        Cache::forget('index_repo:current_poll:');
+    }
+
+    public static function clearPollResultCaches(int $pollId): void
+    {
+        $cache = NexusCache::instance();
+        $cache?->forget('current_poll_result', true);
+        $cache?->forget('current_poll_result_'.$pollId);
+        Cache::forget('index_repo:poll_results:'.(string) $pollId);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function createOrUpdate(array $data, ?int $id = null): int
     {
         if ($id) {
             DB::table('polls')->where('id', $id)->update($data);
-            if ($this->cache !== null) {
-                $this->cache->forget('current_poll_content');
-                $this->cache->forget('current_poll_result', true);
-            }
+            self::clearPollContentCaches();
+            self::clearPollResultCaches($id);
 
             return $id;
         }
@@ -59,10 +76,7 @@ class PollRepository
         $data['added'] = now()->toDateTimeString();
         $newId = (int) DB::table('polls')->insertGetId($data);
 
-        if ($this->cache !== null) {
-            $this->cache->forget('current_poll_content');
-            $this->cache->forget('current_poll_result', true);
-        }
+        self::clearPollContentCaches();
 
         return $newId;
     }
@@ -80,7 +94,17 @@ class PollRepository
      */
     public function createPoll(array $data): Poll
     {
-        return Poll::query()->create($data);
+        $poll = Poll::query()->create($data);
+        self::clearPollContentCaches();
+
+        return $poll;
+    }
+
+    public function deletePoll(int $id): void
+    {
+        Poll::query()->where('id', $id)->delete();
+        self::clearPollContentCaches();
+        self::clearPollResultCaches($id);
     }
 
     public function findWithAnswers(int $id): ?Poll

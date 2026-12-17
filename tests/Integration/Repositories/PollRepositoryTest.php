@@ -6,8 +6,10 @@ namespace Tests\Integration\Repositories;
 
 use App\Models\User;
 use App\Repositories\PollRepository;
+use App\Support\Cache\NexusCache;
 use App\Support\Html\SafeHtml;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -264,5 +266,40 @@ final class PollRepositoryTest extends TestCase
         ];
 
         $this->assertSame([], $this->repository->userDisplayMap($answers));
+    }
+
+    public function test_create_or_update_clears_both_cache_levels(): void
+    {
+        // Audit P1 regression: the index repository's Laravel-level
+        // `index_repo:current_poll:` key (60 s) and the NexusCache
+        // `current_poll_content` copy (7226 s) must both die on write —
+        // previously a new poll was re-buried by the stale Laravel key.
+        Cache::put('index_repo:current_poll:', ['id' => 1], 60);
+        NexusCache::instance()?->put('current_poll_content', ['id' => 1], 60);
+
+        $this->repository->createOrUpdate(['question' => 'Q?']);
+
+        $this->assertNull(Cache::get('index_repo:current_poll:'));
+        $nexus = NexusCache::instance()?->get('current_poll_content');
+        $this->assertTrue($nexus === false || $nexus === null);
+    }
+
+    public function test_delete_poll_clears_both_cache_levels_and_results(): void
+    {
+        $pollId = $this->repository->createOrUpdate(['question' => 'Q?']);
+        Cache::put('index_repo:current_poll:', ['id' => $pollId], 60);
+        Cache::put('index_repo:poll_results:'.(string) $pollId, [['count' => 3]], 300);
+        NexusCache::instance()?->put('current_poll_content', ['id' => $pollId], 60);
+        NexusCache::instance()?->put('current_poll_result_'.$pollId, [['count' => 3]], 60);
+
+        $this->repository->deletePoll($pollId);
+
+        $this->assertNull(Cache::get('index_repo:current_poll:'));
+        $this->assertNull(Cache::get('index_repo:poll_results:'.(string) $pollId));
+        $nexusContent = NexusCache::instance()?->get('current_poll_content');
+        $nexusResult = NexusCache::instance()?->get('current_poll_result_'.$pollId);
+        $this->assertTrue($nexusContent === false || $nexusContent === null);
+        $this->assertTrue($nexusResult === false || $nexusResult === null);
+        $this->assertNull(DB::table('polls')->find($pollId));
     }
 }

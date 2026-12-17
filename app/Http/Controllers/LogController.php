@@ -13,7 +13,7 @@ use App\Http\Requests\ChronicleUpdateRequest;
 use App\Http\Requests\PollDeleteRequest;
 use App\Models\Setting;
 use App\Repositories\LogRepository;
-use App\Support\Cache\NexusCache;
+use App\Repositories\PollRepository;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -33,13 +33,10 @@ class LogController extends BasePageController
 
     private ActorContext $actor;
 
-    private ?NexusCache $cache;
-
-    public function __construct(LogRepository $logRepository, ActorContext $actor, ?NexusCache $cache)
+    public function __construct(LogRepository $logRepository, ActorContext $actor)
     {
         $this->logRepository = $logRepository;
         $this->actor = $actor;
-        $this->cache = $cache;
     }
 
     public function legacy(Request $request): View|RedirectResponse|Response
@@ -283,10 +280,8 @@ class LogController extends BasePageController
         }
         $this->logRepository->deletePoll($pollid);
 
-        if ($this->cache !== null) {
-            $this->cache->forget('current_poll_content');
-            $this->cache->forget('current_poll_result', true);
-        }
+        PollRepository::clearPollContentCaches();
+        PollRepository::clearPollResultCaches($pollid);
 
         if ($returnto === 'main') {
             return redirect('/');
