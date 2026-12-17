@@ -111,17 +111,35 @@ final class MessageMailboxService
         }
 
         if ($action2 === 'edit') {
-            $pmBoxes = $this->mailboxRepository->getUserMailboxes($userId);
+            $pmBoxes = $this->mailboxRepository->getUserMailboxes($userId)->keyBy('id');
             if ($pmBoxes->isEmpty()) {
                 PageResponses::abort(__('messages.std_error'), __('messages.text_no_mailboxes_to_edit'));
             }
-            foreach ($pmBoxes as $pmBox) {
-                $newValue = (string) ($request->input('edit'.$pmBox->id) ?? '');
+            // Iterate the submitted edit{id} fields rather than the live
+            // mailbox list: a stale form must not touch folders created
+            // after it was rendered. An emptied field is the explicit
+            // delete action; keys absent from the submission are skipped.
+            $deletedAny = false;
+            foreach ($request->all() as $key => $value) {
+                if (! is_string($key) || ! preg_match('/^edit(\d+)$/', $key, $m) || ! is_scalar($value)) {
+                    continue;
+                }
+                $pmBox = $pmBoxes->get((int) $m[1]);
+                if ($pmBox === null) {
+                    continue;
+                }
+                $newValue = trim((string) $value);
                 if ($newValue !== '' && $newValue !== $pmBox->name) {
                     $this->mailboxRepository->updateMailbox($userId, (int) $pmBox->id, $newValue);
                 } elseif ($newValue === '') {
                     $this->mailboxRepository->deleteMailbox($userId, (int) $pmBox->id, (int) $pmBox->boxnumber);
+                    $deletedAny = true;
                 }
+            }
+            if ($deletedAny) {
+                // Deleting a box hides its receiver-side rows (location = 0),
+                // which the unread/inbox counters exclude — drop the cached counts.
+                Cache::clearInboxCount($userId);
             }
 
             return redirect('/web/messages?action=editmailboxes');

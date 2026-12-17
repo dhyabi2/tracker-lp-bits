@@ -383,6 +383,56 @@ final class MessageRepositoryTest extends TestCase
         $this->assertSame(0, DB::table('pmboxes')->where('id', $boxId)->count());
     }
 
+    public function test_delete_mailbox_preserves_sender_outbox_copies(): void
+    {
+        // M1 regression: deleting any receiver-side folder must not touch the
+        // sender's own outbox copies — they belong to the sender, not to the
+        // receiver's folder tree.
+        $boxId = (int) DB::table('pmboxes')->insertGetId([
+            'userid' => $this->userId, 'boxnumber' => 3, 'name' => 'Delete Me',
+        ]);
+        $outboxId = $this->insertMessage([
+            'sender' => $this->userId, 'receiver' => 999, 'saved' => 1, 'location' => 0,
+        ]);
+        $otherOutboxId = $this->insertMessage([
+            'sender' => $this->userId, 'receiver' => 888, 'saved' => 1, 'location' => 0,
+        ]);
+
+        $this->mailboxRepository->deleteMailbox($this->userId, $boxId, 3);
+
+        $this->assertSame(1, (int) DB::table('messages')->where('id', $outboxId)->value('saved'));
+        $this->assertSame(1, (int) DB::table('messages')->where('id', $otherOutboxId)->value('saved'));
+        $this->assertSame(2, DB::table('messages')->whereIn('id', [$outboxId, $otherOutboxId])->count());
+    }
+
+    public function test_delete_mailbox_hides_saved_rows_and_drops_unsaved_rows(): void
+    {
+        $boxId = (int) DB::table('pmboxes')->insertGetId([
+            'userid' => $this->userId, 'boxnumber' => 3, 'name' => 'Delete Me',
+        ]);
+        $savedRow = $this->insertMessage(['location' => 3, 'saved' => 1]);
+        $unsavedRow = $this->insertMessage(['location' => 3, 'saved' => 0]);
+        $inboxRow = $this->insertMessage(['location' => 1, 'saved' => 0]);
+
+        $this->mailboxRepository->deleteMailbox($this->userId, $boxId, 3);
+
+        // Sender copy survives → receiver side hidden, row kept.
+        $this->assertSame(0, (int) DB::table('messages')->where('id', $savedRow)->value('location'));
+        // No other copy → row physically removed.
+        $this->assertSame(0, DB::table('messages')->where('id', $unsavedRow)->count());
+        // Rows outside the deleted box untouched.
+        $this->assertSame(1, (int) DB::table('messages')->where('id', $inboxRow)->value('location'));
+    }
+
+    public function test_add_mailboxes_allocates_incrementing_numbers(): void
+    {
+        $this->mailboxRepository->addMailboxes($this->userId, ['Alpha', 'Beta']);
+        $this->mailboxRepository->addMailboxes($this->userId, ['Gamma']);
+
+        $numbers = DB::table('pmboxes')->where('userid', $this->userId)->orderBy('boxnumber')->pluck('boxnumber')->all();
+        $this->assertSame([2, 3, 4], array_map('intval', $numbers)); // 1 is the system inbox
+    }
+
     public function test_get_username_returns_null_when_not_found(): void
     {
         $this->assertNull($this->repository->getUsername(999999));

@@ -75,6 +75,7 @@ class PageLayoutRepository extends BaseRepository implements PageLayoutRepositor
     {
         return (int) DB::table('messages')
             ->where('receiver', $userId)
+            ->where('location', '<>', 0)
             ->where('unread', true)
             ->count();
     }
