@@ -51,6 +51,80 @@ final class LocationServiceTest extends TestCase
         ];
     }
 
+    // --- audit L7 regression: speed columns are int unsigned with schema default ---
+
+    public function test_create_location_stores_speeds_as_integers(): void
+    {
+        $this->service->createLocation($this->validData());
+
+        $row = DB::table('locations')->first();
+        $this->assertNotNull($row);
+        $this->assertSame(100, (int) $row->theory_upspeed);
+        $this->assertSame(90, (int) $row->practical_upspeed);
+        $this->assertSame(200, (int) $row->theory_downspeed);
+        $this->assertSame(180, (int) $row->practical_downspeed);
+    }
+
+    public function test_create_location_without_speeds_uses_schema_defaults(): void
+    {
+        $data = $this->validData();
+        unset($data['theory_upspeed'], $data['practical_upspeed'], $data['theory_downspeed'], $data['practical_downspeed']);
+
+        $result = $this->service->createLocation($data);
+
+        $this->assertTrue($result);
+        $row = DB::table('locations')->first();
+        $this->assertNotNull($row);
+        $this->assertSame(10, (int) $row->theory_upspeed);
+        $this->assertSame(10, (int) $row->practical_downspeed);
+    }
+
+    public function test_create_location_empty_string_speeds_fall_back_to_defaults(): void
+    {
+        $data = array_merge($this->validData(), [
+            'theory_upspeed' => '',
+            'practical_upspeed' => '',
+            'theory_downspeed' => '',
+            'practical_downspeed' => '',
+        ]);
+
+        $result = $this->service->createLocation($data);
+
+        $this->assertTrue($result);
+        $row = DB::table('locations')->first();
+        $this->assertNotNull($row);
+        $this->assertSame(10, (int) $row->theory_upspeed);
+        $this->assertSame(10, (int) $row->practical_downspeed);
+    }
+
+    public function test_update_location_without_speeds_keeps_stored_values(): void
+    {
+        $this->service->createLocation($this->validData());
+        $id = (int) DB::table('locations')->value('id');
+
+        $data = $this->validData();
+        unset($data['theory_upspeed'], $data['practical_upspeed'], $data['theory_downspeed'], $data['practical_downspeed']);
+        $data['name'] = 'Renamed';
+
+        $this->service->updateLocation($id, $data);
+
+        $row = DB::table('locations')->where('id', $id)->first();
+        $this->assertNotNull($row);
+        $this->assertSame('Renamed', $row->name);
+        $this->assertSame(100, (int) $row->theory_upspeed);
+    }
+
+    public function test_update_location_with_speeds_overwrites_as_integers(): void
+    {
+        $this->service->createLocation($this->validData());
+        $id = (int) DB::table('locations')->value('id');
+
+        $data = array_merge($this->validData(), ['theory_upspeed' => '55']);
+        $this->service->updateLocation($id, $data);
+
+        $this->assertSame(55, (int) DB::table('locations')->where('id', $id)->value('theory_upspeed'));
+    }
+
     // --- createLocation ---
 
     public function test_create_location_with_valid_data(): void
