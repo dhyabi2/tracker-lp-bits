@@ -445,7 +445,12 @@ final class QueryBudgetTest extends TestCase
     }
 
     /**
-     * GET /api/v1/messages — actual ~4 → budget 5.
+     * GET /api/v1/messages — actual ~5 → budget 6.
+     *
+     * Before the M4 fix the default mailbox was 0, the query matched only
+     * receiver-deleted rows and the result set was empty — hydration cost
+     * nothing. The inbox default returns the seeded message, so sender
+     * hydration runs as it always should have.
      */
     public function test_api_messages_query_budget(): void
     {
@@ -453,7 +458,7 @@ final class QueryBudgetTest extends TestCase
         Message::factory()->between($user, $user)->create();
         Sanctum::actingAs($user, ['*']);
 
-        $this->assertQueryCountBelow(5, function (): void {
+        $this->assertQueryCountBelow(6, function (): void {
             $this->getJson('/api/v1/messages');
         });
     }
