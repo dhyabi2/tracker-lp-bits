@@ -826,15 +826,15 @@ match the connection used by HTTP requests through OpenResty.
 3. **Release hygiene:** the md5 retirement schedule (ADR 0015) now runs
    to the amended 2027-04-17 deadline — the production
    `users:legacy-hash-report` measurement is still pending and should be
-   taken early. The v2.3.0 post-release fixture regeneration is done:
-   `database/schema/v2.3.0.mysql.sql` matches the tag exactly (all 243
+   taken early. The v2.4.0 post-release fixture regeneration is done:
+   `database/schema/v2.4.0.mysql.sql` matches the tag exactly (all 244
    migrations) and `PREVIOUS_RELEASE` in `.github/workflows/ci.yml`
    points at it, so the upgrade-parity CI job tests the real
-   v2.3.0 → HEAD path again.
+   v2.4.0 → HEAD path again.
 
 ## PHP version
 
-- **CI:** PHP 8.5 (shivammathur/setup-php)
+- **CI:** PHP 8.4 + 8.5 matrix × MySQL 8.0/9.0 (shivammathur/setup-php)
 - **Docker:** PHP 8.5-fpm-alpine (`.docker/php/Dockerfile`)
 - **composer.json:** `>=8.4 <8.6` — allows both 8.4 and 8.5
 - **PHP 8.5 compatibility:** verified — no deprecated features used
