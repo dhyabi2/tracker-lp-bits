@@ -319,7 +319,7 @@ final class OfferRepositoryTest extends TestCase
         $this->assertSame('test', $result['filters']['search']);
     }
 
-    private function insertOffer(string $name, int $yeah = 0, int $against = 0, int $category = 0, ?int $userId = null): int
+    private function insertOffer(string $name, int $yeah = 0, int $against = 0, int $category = 0, ?int $userId = null, ?int $allowed = null): int
     {
         return (int) DB::table('offers')->insertGetId([
             'userid' => $userId ?? $this->userId,
@@ -329,7 +329,7 @@ final class OfferRepositoryTest extends TestCase
             'against' => $against,
             'category' => $category,
             'comments' => 0,
-            'allowed' => 1,
+            'allowed' => $allowed ?? 1,
         ]);
     }
 
@@ -342,5 +342,32 @@ final class OfferRepositoryTest extends TestCase
             'image' => 'test.gif',
             'sort_index' => 0,
         ]);
+    }
+
+    public function test_allow_offer_returns_false_when_already_allowed(): void
+    {
+        // Audit R1 regression: the transition is conditional — the second
+        // concurrent winner loses the flip and must not notify again.
+        $id = $this->insertOffer('Allow Twice', allowed: OfferAllowed::PENDING->value);
+
+        $this->assertTrue($this->repository->allowOffer($id, '2026-12-17 10:00:00'));
+        $this->assertFalse($this->repository->allowOffer($id, '2026-12-17 10:00:00'));
+    }
+
+    public function test_deny_offer_returns_false_when_already_denied(): void
+    {
+        $id = $this->insertOffer('Deny Twice', allowed: OfferAllowed::PENDING->value);
+
+        $this->assertTrue($this->repository->denyOffer($id));
+        $this->assertFalse($this->repository->denyOffer($id));
+    }
+
+    public function test_allow_offer_replaces_denied_state(): void
+    {
+        // A denied offer can still flip back if votes turn — only the
+        // no-op self-transition is rejected.
+        $id = $this->insertOffer('Denied To Allowed', allowed: OfferAllowed::DENIED->value);
+
+        $this->assertTrue($this->repository->allowOffer($id, '2026-12-17 10:00:00'));
     }
 }

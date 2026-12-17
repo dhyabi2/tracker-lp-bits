@@ -8,6 +8,7 @@ use App\Contracts\Repositories\PostRepositoryInterface;
 use App\Models\Forum;
 use App\Models\Post;
 use App\Models\User;
+use App\Support\UserPartitionSync;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -40,7 +41,12 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
 
     public function updateLastCatchup(int $userId, int $lastPostId): bool
     {
-        return (bool) User::query()->where('id', $userId)->update(['last_catchup' => $lastPostId]);
+        $updated = (bool) User::query()->where('id', $userId)->update(['last_catchup' => $lastPostId]);
+        // Audit U1: builder updates fire no model events, so the
+        // user_activity mirror must be written explicitly.
+        UserPartitionSync::sync($userId, ['last_catchup' => $lastPostId]);
+
+        return $updated;
     }
 
     public function updatePostBody(int $postid, string $body, string $date, int $editedBy): bool
@@ -146,7 +152,10 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
 
     public function updateUserLastPost(int $userId, string $date): bool
     {
-        return (bool) User::query()->where('id', $userId)->update(['last_post' => $date]);
+        $updated = (bool) User::query()->where('id', $userId)->update(['last_post' => $date]);
+        UserPartitionSync::sync($userId, ['last_post' => $date]);
+
+        return $updated;
     }
 
     public function deletePost(int $postid, int $topicid, int $forumid): bool

@@ -49,12 +49,28 @@ final class GiftExchangeService
             PageResponses::abort(__('mybonus.std_sorry'), __('mybonus.std_no_users_need_charity'), false);
         }
         $senderId = $actor->id;
-        $charityPerUser = $points / $charityReceiverCount;
-        DB::transaction(function () use ($senderId, $points, $ratiocharity, $charityPerUser) {
+        DB::transaction(function () use ($senderId, $points, $ratiocharity) {
+            // Audit B1/B2: the receiver set is fixed inside the transaction
+            // before any division, and the distribution happens in whole
+            // tenths — rounding each share independently (1000/3 → 333.3)
+            // used to strand part of the debit; now the deterministic
+            // remainder (first ids by id order get one extra tenth) makes
+            // the credit sum exactly equal the debit.
+            $receiverIds = $this->bonusCalculationRepository->getCharityReceiverIds($ratiocharity);
+            if ($receiverIds === []) {
+                return;
+            }
             $this->ledger->debit($senderId, (float) $points, BusinessType::GIFT_TO_LOW_SHARE_RATIO, $points.' Points as charity to users with ratio below '.htmlspecialchars(trim((string) $ratiocharity)).'.', [
                 'charity' => DB::raw(DB::getQueryGrammar()->wrap('charity').' + '.(float) $points), // @phpstan-ignore argument.type
             ]);
-            $this->consumptionRepository->incrementSeedbonusForLowRatioReceivers($ratiocharity, (float) $charityPerUser);
+            $count = count($receiverIds);
+            $totalTenths = (int) round($points * 10);
+            $baseTenths = intdiv($totalTenths, $count);
+            $remainder = $totalTenths % $count;
+            $bonusIds = array_slice($receiverIds, 0, $remainder);
+            $restIds = array_slice($receiverIds, $remainder);
+            $this->consumptionRepository->incrementSeedbonusForUsers($bonusIds, ($baseTenths + 1) / 10);
+            $this->consumptionRepository->incrementSeedbonusForUsers($restIds, $baseTenths / 10);
         });
 
         return MybonusRedirect::to($baseUrl, 'charity');

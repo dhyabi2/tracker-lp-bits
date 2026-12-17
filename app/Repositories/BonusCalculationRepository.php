@@ -23,6 +23,24 @@ class BonusCalculationRepository extends BaseRepository
             ->count();
     }
 
+    /**
+     * Fixed receiver set for the charity distribution, ordered for a
+     * deterministic remainder allocation (audit B1/B2).
+     *
+     * @return list<int>
+     */
+    public function getCharityReceiverIds(float $ratioCharity): array
+    {
+        /** @var list<int> */
+        return User::query()
+            ->where('enabled', true)
+            ->where('downloaded', '>', 10737418240)
+            ->whereRaw('? > uploaded/downloaded', [$ratioCharity])
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
+    }
+
     public function findGiftReceiver(string $username): ?User
     {
         return User::query()->where('username', $username)->first(['id', 'seedbonus']);

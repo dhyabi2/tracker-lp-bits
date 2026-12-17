@@ -19,6 +19,6 @@ class TorrentTag extends NexusModel
 
     /** @var list<string> */
     protected $fillable = [
-        'torrent_id', 'tag_id', 'priority',
+        'torrent_id', 'tag_id',
     ];
 }

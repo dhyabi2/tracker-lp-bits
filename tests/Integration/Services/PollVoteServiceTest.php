@@ -70,6 +70,21 @@ final class PollVoteServiceTest extends TestCase
         $this->assertFalse($this->service->vote($user->toLegacyArray(), 2));
     }
 
+    public function test_vote_accepts_option_with_text_zero(): void
+    {
+        // Audit P2 regression: the option text "0" is a legitimate choice —
+        // empty() used to reject it even though the ballot renders it.
+        /** @var User $user */
+        $user = User::factory()->create();
+        $pollId = $this->createPoll(['option2' => '0']);
+
+        $this->assertTrue($this->service->vote($user->toLegacyArray(), 2));
+        $this->assertSame(2, (int) DB::table('pollanswers')
+            ->where('pollid', $pollId)
+            ->where('userid', $user->id)
+            ->value('selection'));
+    }
+
     public function test_vote_records_answer(): void
     {
         /** @var User $user */

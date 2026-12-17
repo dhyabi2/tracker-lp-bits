@@ -90,7 +90,7 @@ interface UserRepositoryInterface
      * @param  list<string>  $columns
      * @return Collection<int, User>
      */
-    public function getByIds(array $ids, array $columns = []): Collection;
+    public function getByIds(array $ids, array $columns = ['*']): Collection;
 
     /**
      * @param  list<string>  $columns

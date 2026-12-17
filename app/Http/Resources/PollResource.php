@@ -30,6 +30,9 @@ class PollResource extends JsonResource
             'question' => $this->question,
             'answers_count' => $this->answers_count,
             'options' => $this->options,
+            // Audit P3: positions in `options` are compressed; these
+            // pairs carry the original column index a vote must use.
+            'options_indexed' => $this->options_with_index,
         ];
 
         return $out;

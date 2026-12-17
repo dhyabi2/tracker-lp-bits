@@ -40,7 +40,7 @@ class Peer extends NexusModel
     /** @var list<string> */
     protected $fillable = [
         'torrent', 'peer_id', 'ip', 'port', 'uploaded', 'downloaded', 'to_go', 'seeder', 'started', 'last_action',
-        'prev_action', 'connectable', 'userid', 'agent', 'finishedat', 'downloadoffset', 'uploadedoffset',
+        'prev_action', 'connectable', 'userid', 'agent', 'finishedat', 'downloadoffset', 'uploadoffset',
         'ipv4', 'ipv6',
     ];
 

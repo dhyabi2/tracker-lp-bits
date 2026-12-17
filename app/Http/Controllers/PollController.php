@@ -301,7 +301,10 @@ class PollController extends BasePageController
             return $this->fail([], 'Poll not found');
         }
 
-        if ($choice !== 255 && empty($poll->getAttribute("option{$choice}"))) {
+        // Audit P2: empty() rejects the legitimate option text "0" —
+        // the presence criterion is strict null/empty-string everywhere.
+        $optionValue = $poll->getAttribute("option{$choice}");
+        if ($choice !== 255 && ($optionValue === null || $optionValue === '')) {
             return $this->fail([], 'Invalid poll choice');
         }
 
