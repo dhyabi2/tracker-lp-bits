@@ -21,7 +21,7 @@ final readonly class StoreTopicDto
     {
         $validated = $request->validate([
             'forumid' => 'required|integer|exists:forums,id',
-            'subject' => 'required|string|max:255',
+            'subject' => 'required|string|max:128',
             'body' => 'required|string',
         ]);
 

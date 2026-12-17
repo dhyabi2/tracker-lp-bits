@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 final class LocationRepository
 {
     /**
-     * @param  array<string, string>  $data
+     * @param  array<string, int|string>  $data
      */
     public function insert(array $data): void
     {
@@ -21,7 +21,7 @@ final class LocationRepository
     }
 
     /**
-     * @param  array<string, string>  $data
+     * @param  array<string, int|string>  $data
      */
     public function updateById(int $id, array $data): void
     {

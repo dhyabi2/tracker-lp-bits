@@ -19,7 +19,7 @@ class PollStoreRequest extends FormRequest
     {
         return array_merge(
             ['question' => 'required|string|max:255'],
-            array_fill_keys(array_map(fn ($i) => "option{$i}", range(0, Poll::MAX_OPTION_INDEX)), 'sometimes|string|max:255')
+            array_fill_keys(array_map(fn ($i) => "option{$i}", range(0, Poll::MAX_OPTION_INDEX)), 'sometimes|string|max:40')
         );
     }
 }

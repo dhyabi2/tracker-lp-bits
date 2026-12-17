@@ -20,7 +20,7 @@ final readonly class UpdatePostDto
     {
         $validated = $request->validate([
             'body' => 'required|string',
-            'subject' => 'sometimes|nullable|string|max:255',
+            'subject' => 'sometimes|nullable|string|max:128',
         ]);
 
         return new self(

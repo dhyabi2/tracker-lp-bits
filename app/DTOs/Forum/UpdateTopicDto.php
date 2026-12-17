@@ -21,7 +21,7 @@ final readonly class UpdateTopicDto
     public static function fromRequest(Request $request): self
     {
         $validated = $request->validate([
-            'subject' => 'sometimes|string|max:255',
+            'subject' => 'sometimes|string|max:128',
             'locked' => 'sometimes|boolean',
             'sticky' => 'sometimes|boolean',
             'hlcolor' => 'sometimes|integer',

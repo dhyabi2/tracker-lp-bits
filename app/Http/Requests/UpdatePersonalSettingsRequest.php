@@ -30,8 +30,8 @@ class UpdatePersonalSettingsRequest extends FormRequest
             'gender' => 'sometimes|in:N/A,Male,Female,0,1,2',
             'country' => 'sometimes|integer|min:0',
             'tracker_url_id' => 'sometimes|integer|min:0',
-            'avatar' => 'sometimes|nullable|string|max:500',
-            'savatar' => 'sometimes|nullable|string|max:500',
+            'avatar' => 'sometimes|nullable|string|max:255',
+            'savatar' => 'sometimes|nullable|string|max:255',
             'info' => 'sometimes|nullable|string|max:30000',
             'notifs' => 'sometimes|array',
         ];
