@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
+use App\Enums\BusinessType;
 use App\Http\Requests\MakePollRequest;
 use App\Http\Requests\PolloverviewRequest;
 use App\Http\Requests\PollStoreRequest;
@@ -12,10 +14,10 @@ use App\Http\Requests\PollUpdateRequest;
 use App\Http\Requests\PollVoteRequest;
 use App\Http\Resources\PollResource;
 use App\Models\Poll;
-use App\Contracts\BonusLedgerServiceInterface;
 use App\Repositories\IndexRepository;
 use App\Repositories\PollRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Pagination;
 use App\Support\Strings;
@@ -330,8 +332,8 @@ class PollController extends BasePageController
         // Audit P5: the API channel awards the vote bonus exactly like the
         // web one — the unique key in recordPollVote already guards
         // against double-award on retries.
-        $pollvoteBonus = \App\Support\Config\SiteConfig::current()->bonus->pollVote();
-        $this->ledger->award($userId, (float) $pollvoteBonus, \App\Enums\BusinessType::POLL_VOTE, 'Poll vote');
+        $pollvoteBonus = SiteConfig::current()->bonus->pollVote();
+        $this->ledger->award($userId, (float) $pollvoteBonus, BusinessType::POLL_VOTE, 'Poll vote');
 
         return $this->success(['success' => true], 'Vote recorded');
     }
