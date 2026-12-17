@@ -157,8 +157,7 @@ class TopicController extends Controller
             throw ValidationException::withMessages(['topic' => ['Permission denied.']]);
         }
 
-        $postCount = $this->postRepository->countTopicPosts((int) $topic->id);
-        $this->topicModerationRepository->deleteTopic((int) $topic->id, (int) $topic->forumid, $postCount);
+        $this->topicModerationRepository->deleteTopic((int) $topic->id);
 
         return $this->success(['success' => true], 'Topic deleted');
     }

@@ -238,6 +238,32 @@ final class ForumListingServiceTest extends TestCase
         $this->assertNull($vm->moreBeforePostId);
     }
 
+    public function test_build_view_unread_cursor_points_at_last_shown_row(): void
+    {
+        // Audit F5 regression: 26 unread topics — the cursor must be the
+        // lastpost of the 25th SHOWN row, because the follow-up query uses
+        // a strict `<` comparison. Pointing at the first unshown row (the
+        // old behavior) skips exactly it.
+        $repo = $this->mockForumRepo();
+        $this->mockCache();
+        $this->setUser();
+        $this->setRequest();
+
+        $topics = [];
+        for ($i = 0; $i < 26; $i++) {
+            $topics[] = $this->fakeTopic(['id' => 1000 + $i, 'forumid' => 1, 'subject' => 'T'.$i, 'lastpost' => 126 - $i]);
+        }
+        $this->topicRepo->shouldReceive('getUnreadTopics')->andReturn(new Collection($topics));
+        $repo->shouldReceive('getForumsList')->andReturn([
+            1 => ['id' => 1, 'name' => 'Test Forum', 'forid' => 1, 'minclassread' => 0],
+        ]);
+
+        $vm = $this->service->buildViewUnread($this->actor(['id' => 1, 'username' => 'test', 'class' => 10]));
+
+        $this->assertCount(25, $vm->topics);
+        $this->assertSame(102, $vm->moreBeforePostId);
+    }
+
     public function test_build_view_unread_lists_unread_topic_with_forum(): void
     {
         $repo = $this->mockForumRepo();
@@ -291,8 +317,9 @@ final class ForumListingServiceTest extends TestCase
         $this->setUser();
         $this->setRequest();
 
-        // 26 visible topics → the 26th exceeds the 25-result cap and its
-        // lastpost becomes the beforepostid continuation cursor.
+        // 26 visible topics → the 26th exceeds the 25-result cap; the
+        // cursor is the lastpost of the last SHOWN row (1025) because the
+        // continuation query compares with strict `<`.
         $topics = [];
         for ($i = 1; $i <= 26; $i++) {
             $topics[] = $this->fakeTopic(['id' => $i, 'forumid' => 1, 'lastpost' => 1000 + $i]);
@@ -305,7 +332,7 @@ final class ForumListingServiceTest extends TestCase
         $vm = $this->service->buildViewUnread($this->actor(['id' => 1, 'username' => 'test', 'class' => 10]));
 
         $this->assertCount(25, $vm->topics);
-        $this->assertSame(1026, $vm->moreBeforePostId);
+        $this->assertSame(1025, $vm->moreBeforePostId);
     }
 
     // --- buildSearch ---

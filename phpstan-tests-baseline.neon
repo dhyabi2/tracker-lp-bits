@@ -2780,24 +2780,6 @@ parameters:
 			path: tests/Integration/Repositories/ToolRepositoryTest.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 42
-			path: tests/Integration/Repositories/TopicModerationRepositoryTest.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 29
-			path: tests/Integration/Repositories/TopicReadStateRepositoryTest.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 42
-			path: tests/Integration/Repositories/TopicRepositoryTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsBool\(\) with bool will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 2

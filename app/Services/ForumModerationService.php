@@ -84,8 +84,7 @@ final class ForumModerationService implements ForumModerationServiceInterface
             PageResponses::abort(__('forums.std_error'), __('forums.std_topic_not_found'));
         }
 
-        $postCount = $this->data->posts->countTopicPosts($topicid);
-        $this->topicModerationRepository->moveTopic($topicid, $forumid, $postCount, (int) $oldForumid);
+        $this->topicModerationRepository->moveTopic($topicid, $forumid);
 
         if ($oldForumid !== $forumid) {
             $todayDate = date('Y-m-d');
@@ -121,11 +120,18 @@ final class ForumModerationService implements ForumModerationServiceInterface
             PageResponses::abort(__('forums.std_delete_topic'), (__('forums.std_delete_topic_note')).view('components.forums.confirm-form', ['action' => 'deletetopic', 'name' => 'topicid', 'value' => $topicid, 'text' => __('forums.std_here')])->render().__('forums.std_if_sure'), false);
         }
 
-        $postCount = $this->data->posts->countTopicPosts($topicid);
-        $this->topicModerationRepository->deleteTopic($topicid, $forumid, $postCount);
+        // Audit F7: the bonus reversal is tied to winning the delete —
+        // a repeat request finds the topic gone and must not charge the
+        // author a second time.
+        $deleted = $this->topicModerationRepository->deleteTopic($topicid);
+        if (! $deleted) {
+            return $this->redirectTo('/forums');
+        }
 
         $todayDate = date('Y-m-d');
         $this->cacheDelete('forum_'.$forumid.'_post_'.$todayDate.'_count');
+        $this->cacheDelete('total_posts_count');
+        $this->cacheDelete('total_topics_count');
         $cached = $this->cacheGet('forum_'.$forumid.'_last_replied_topic_content');
         if (is_array($cached) && ($cached['id'] ?? null) == $topicid) {
             $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');
@@ -171,9 +177,15 @@ final class ForumModerationService implements ForumModerationServiceInterface
             return $this->redirectTo('/forums');
         }
 
-        $this->data->posts->deletePost($postid, $topicid, $forumid);
+        // Audit F7: same guard as deleteTopic — the reversal must follow
+        // the delete actually winning, not the attempt.
+        $deleted = $this->data->posts->deletePost($postid, $topicid, $forumid);
+        if (! $deleted) {
+            return $this->redirectTo('?action=viewtopic&topicid='.$topicid);
+        }
         $this->cacheDelete('user_'.$targetUserid.'_post_count');
         $this->cacheDelete('topic_'.$topicid.'_post_count');
+        $this->cacheDelete('total_posts_count');
         $cached = $this->cacheGet('forum_'.$forumid.'_last_replied_topic_content');
         if (is_array($cached) && ($cached['lastpost'] ?? null) == $postid) {
             $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');

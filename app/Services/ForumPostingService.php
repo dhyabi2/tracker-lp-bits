@@ -21,6 +21,7 @@ use App\Support\PageResponses;
 use App\Support\UserDisplay;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Handles forum post submission (new topic, reply, edit). Moderation
@@ -214,30 +215,50 @@ final class ForumPostingService implements ForumPostingServiceInterface
             }
         }
 
-        if ($type === 'new') {
-            $topicid = $this->data->topics->createTopic($userid, $forumid, $subject);
-            if ($topicid <= 0) {
-                PageResponses::abort(__('forums.std_error'), __('forums.std_no_topic_id_returned'));
+        // Audit F8: topic row, forum counters, first post, lastpost
+        // pointers, user timestamp and the bonus award commit together —
+        // previously a failure mid-sequence left phantom counters, empty
+        // topics or a bonus without a post. Notifications and cache
+        // invalidation run after the commit.
+        [$topicid, $newPostId] = DB::transaction(function () use ($type, $topicid, $userid, $forumid, $subject, $body, $date) {
+            if ($type === 'new') {
+                $topicid = $this->data->topics->createTopic($userid, $forumid, $subject);
+                if ($topicid <= 0) {
+                    PageResponses::abort(__('forums.std_error'), __('forums.std_no_topic_id_returned'));
+                }
+                $this->data->forums->incrementForumTopicCount($forumid);
+                $this->data->forums->incrementForumPostCount($forumid);
+            } else {
+                $this->data->forums->incrementForumPostCount($forumid);
             }
-            $this->data->forums->incrementForumTopicCount($forumid);
-            $this->data->forums->incrementForumPostCount($forumid);
-        } else {
-            $this->data->forums->incrementForumPostCount($forumid);
-        }
 
-        $newPostId = $this->data->posts->createPost($topicid, $userid, $body, $date);
+            $newPostId = $this->data->posts->createPost($topicid, $userid, $body, $date);
+            if ($newPostId <= 0) {
+                return [$topicid, 0];
+            }
+
+            // Award only after the post exists — otherwise a failed insert
+            // would leave a phantom bonus behind.
+            if ($type === 'new') {
+                $starttopicBonus = SiteConfig::current()->bonus->startTopic();
+                $this->data->ledger->award($userid, (float) $starttopicBonus, BusinessType::FORUM_TOPIC_BONUS, 'Start topic');
+            } else {
+                $makepostBonus = SiteConfig::current()->bonus->makePost();
+                $this->data->ledger->award($userid, (float) $makepostBonus, BusinessType::FORUM_POST_BONUS, 'Make post');
+            }
+
+            if ($type === 'new') {
+                $this->data->topics->updateTopicFirstLastPost($topicid, $newPostId);
+            } else {
+                $this->data->topics->setTopicLastPost($topicid, $newPostId);
+            }
+
+            $this->data->posts->updateUserLastPost($userid, $date);
+
+            return [$topicid, $newPostId];
+        });
         if ($newPostId <= 0) {
             return $this->redirectTo('/forums');
-        }
-
-        // Award only after the post exists — otherwise a failed insert
-        // would leave a phantom bonus behind.
-        if ($type === 'new') {
-            $starttopicBonus = SiteConfig::current()->bonus->startTopic();
-            $this->data->ledger->award($userid, (float) $starttopicBonus, BusinessType::FORUM_TOPIC_BONUS, 'Start topic');
-        } else {
-            $makepostBonus = SiteConfig::current()->bonus->makePost();
-            $this->data->ledger->award($userid, (float) $makepostBonus, BusinessType::FORUM_POST_BONUS, 'Make post');
         }
 
         $topicInfo = $this->data->topics->getTopicWithUser($topicid);
@@ -282,14 +303,12 @@ final class ForumPostingService implements ForumPostingServiceInterface
         $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');
         $this->cacheDelete('topic_'.$topicid.'_post_count');
         $this->cacheDelete('user_'.$userid.'_post_count');
-
+        // Audit K7: the two global totals otherwise drift for up to a day
+        // (96400/96500 s TTLs) after every post or topic.
+        $this->cacheDelete('total_posts_count');
         if ($type === 'new') {
-            $this->data->topics->updateTopicFirstLastPost($topicid, $newPostId);
-        } else {
-            $this->data->topics->setTopicLastPost($topicid, $newPostId);
+            $this->cacheDelete('total_topics_count');
         }
-
-        $this->data->posts->updateUserLastPost($userid, $date);
 
         $headerstr = '/forums?action=viewtopic&topicid='.$topicid;
 

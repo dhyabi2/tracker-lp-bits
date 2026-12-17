@@ -50,9 +50,13 @@ class TopicReadStateRepository extends BaseRepository
         }
 
         if ($lastCatchup < $postId) {
+            // Audit F3: concurrent mark-as-read writes must not regress the
+            // cursor — the update itself is conditional on moving forward,
+            // not just the caller-side catchup guard.
             return (bool) DB::table('readposts')
                 ->where('userid', $userId)
                 ->where('topicid', $topicId)
+                ->where('lastpostread', '<', $postId)
                 ->update(['lastpostread' => $postId]);
         }
 

@@ -107,7 +107,10 @@ class TopicRepository extends BaseRepository
 
     public function setTopicLastPost(int $topicid, int $postid): bool
     {
-        return (bool) Topic::query()->where('id', $topicid)->update(['lastpost' => $postid]);
+        // Audit F4: the add path may only move the pointer forward — a
+        // late-arriving writer with an older post id must not regress it.
+        // The delete path recomputes via updateTopicLastPost() instead.
+        return (bool) Topic::query()->where('id', $topicid)->where('lastpost', '<', $postid)->update(['lastpost' => $postid]);
     }
 
     public function incrementTopicViews(int $topicid): bool
@@ -145,9 +148,28 @@ class TopicRepository extends BaseRepository
     /**
      * @return Collection<int, Topic>
      */
-    public function getUnreadTopics(int $lastCatchup, ?int $beforePostId, int $limit): Collection
+    /**
+     * Audit F6: read-state filtering happens in SQL now — previously the
+     * query fetched the newest 100 rows regardless of read state and
+     * already-read rows were dropped in PHP, making anything beyond the
+     * first 100 candidates unreachable. The in-loop re-check in the
+     * listing service stays as a second line.
+     *
+     * @return Collection<int, Topic>
+     */
+    public function getUnreadTopics(int $userId, int $lastCatchup, ?int $beforePostId, int $limit): Collection
     {
-        $query = Topic::query()->where('lastpost', '>', $lastCatchup);
+        $query = Topic::query()
+            ->where('lastpost', '>', $lastCatchup)
+            ->leftJoin('readposts', function ($join) use ($userId) {
+                $join->on('readposts.topicid', '=', 'topics.id')
+                    ->where('readposts.userid', '=', $userId);
+            })
+            ->where(function ($query) {
+                $query->whereNull('readposts.lastpostread')
+                    ->orWhereColumn('readposts.lastpostread', '<', 'topics.lastpost');
+            })
+            ->select('topics.*');
         if ($beforePostId) {
             $query->where('lastpost', '<', $beforePostId);
         }
