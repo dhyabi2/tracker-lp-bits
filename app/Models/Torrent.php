@@ -85,7 +85,7 @@ class Torrent extends NexusModel
     protected $fillable = [
         'name', 'filename', 'save_as',
         'category', 'source', 'medium', 'codec', 'standard', 'processing', 'audiocodec',
-        'size', 'added', 'type', 'numfiles', 'owner', 'nfo', 'sp_state', 'promotion_time_type',
+        'size', 'added', 'type', 'numfiles', 'owner', 'sp_state', 'promotion_time_type',
         'promotion_until', 'anonymous', 'url', 'pos_state', 'cache_stamp',
         'last_reseed', 'leechers', 'seeders', 'cover', 'last_action', 'info_hash', 'pieces_hash',
         'times_completed', 'approval_status', 'banned', 'visible', 'pos_state_until', 'price',

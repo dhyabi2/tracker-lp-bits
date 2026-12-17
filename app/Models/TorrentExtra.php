@@ -27,7 +27,7 @@ class TorrentExtra extends NexusModel
     public $timestamps = true;
 
     /** @var list<string> */
-    protected $fillable = ['torrent_id', 'descr', 'ori_descr', 'media_info', 'nfo'];
+    protected $fillable = ['torrent_id', 'descr', 'media_info', 'nfo'];
 
     /** @return  BelongsTo<Torrent, $this> */
     public function torrent()

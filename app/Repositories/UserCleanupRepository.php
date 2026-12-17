@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\UserBanLog;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -53,7 +54,17 @@ final class UserCleanupRepository extends BaseRepository
 
     public function updateLastCatchupBelow(int $postId): int
     {
-        return User::query()->where('last_catchup', '<', $postId)->update(['last_catchup' => $postId]);
+        // Audit U1: the mirror table gets the same predicate update inside
+        // one transaction — model events never fire for mass writes, and
+        // a per-row sync would turn the daily sweep into thousands of
+        // extra statements.
+        return DB::transaction(function () use ($postId) {
+            DB::table('user_activity')
+                ->where('last_catchup', '<', $postId)
+                ->update(['last_catchup' => $postId]);
+
+            return User::query()->where('last_catchup', '<', $postId)->update(['last_catchup' => $postId]);
+        });
     }
 
     /**

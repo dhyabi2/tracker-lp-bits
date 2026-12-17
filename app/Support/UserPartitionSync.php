@@ -38,11 +38,19 @@ final class UserPartitionSync
         }
 
         foreach ($grouped as $table => $data) {
-            // Single atomic upsert — user_id is the PRIMARY KEY on all
-            // three partition tables. updateOrInsert keeps the
-            // dual-write to one statement (query budgets count it).
+            // Native INSERT ... ON DUPLICATE KEY UPDATE — audit R4:
+            // updateOrInsert is SELECT-then-write, so two concurrent
+            // first writes of disjoint fields both chose INSERT, one lost
+            // the user_id race and the 23000 handler swallowed it without
+            // a retry, silently dropping that half of the fields. The
+            // native upsert is one atomic statement; only the passed
+            // columns are touched on conflict.
             try {
-                DB::table($table)->updateOrInsert(['user_id' => $userId], $data);
+                DB::table($table)->upsert(
+                    [array_merge(['user_id' => $userId], $data)],
+                    ['user_id'],
+                    array_keys($data),
+                );
             } catch (QueryException $e) {
                 // The parent users row can vanish mid-request — staff
                 // deleting an account while the user still has in-flight

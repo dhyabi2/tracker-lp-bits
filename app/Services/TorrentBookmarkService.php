@@ -11,6 +11,7 @@ use App\Repositories\BookmarkRepository;
 use App\Repositories\TorrentDetailRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Handles torrent bookmark toggle and the legacy "thanks" page action.
@@ -80,15 +81,19 @@ final class TorrentBookmarkService
             throw new \RuntimeException('You already said thanks!');
         }
 
-        if (! $this->torrentDetailRepository->insertThanks($torrentId, $userId)) {
-            throw new \RuntimeException('You already said thanks!');
-        }
+        // Audit R2: record + both awards commit together — a failure
+        // between the two awards used to strand the second one because
+        // the retry hit the duplicate-thanks guard. Same rule as the
+        // API path (ThankService): award() everywhere, one transaction.
+        DB::transaction(function () use ($torrentId, $userId, $torrentOwner) {
+            if (! $this->torrentDetailRepository->insertThanks($torrentId, $userId)) {
+                throw new \RuntimeException('You already said thanks!');
+            }
 
-        $bonusConfig = SiteConfig::current()->bonus;
-        $saythanksBonus = $bonusConfig->sayThanks();
-        $receivethanksBonus = $bonusConfig->receiveThanks();
-        $this->ledger->award($userId, (float) $saythanksBonus, BusinessType::SAY_THANKS, 'Say thanks');
-        $this->ledger->award($torrentOwner, (float) $receivethanksBonus, BusinessType::RECEIVE_THANKS, 'Receive thanks');
+            $bonusConfig = SiteConfig::current()->bonus;
+            $this->ledger->award($userId, (float) $bonusConfig->sayThanks(), BusinessType::SAY_THANKS, 'Say thanks');
+            $this->ledger->award($torrentOwner, (float) $bonusConfig->receiveThanks(), BusinessType::RECEIVE_THANKS, 'Receive thanks');
+        });
 
         return ['torrentid' => $torrentId, 'owner' => $torrentOwner];
     }

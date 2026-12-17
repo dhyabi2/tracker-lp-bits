@@ -83,4 +83,27 @@ class Poll extends NexusModel
             return $options;
         });
     }
+
+    /**
+     * Options with their original column indexes — audit P3: the plain
+     * `options` list compresses sparse columns (option0/1/3 → positions
+     * 0/1/2) while a vote's choice refers to the column index, so API
+     * clients need the mapping.
+     *
+     * @return Attribute<list<array{index: int<0, 19>, text: non-empty-string}>, never>
+     */
+    protected function optionsWithIndex(): Attribute
+    {
+        return Attribute::get(function (): array {
+            $options = [];
+            for ($i = 0; $i <= self::MAX_OPTION_INDEX; $i++) {
+                $value = $this->{"option{$i}"};
+                if ($value !== null && $value !== '') {
+                    $options[] = ['index' => $i, 'text' => $value];
+                }
+            }
+
+            return $options;
+        });
+    }
 }

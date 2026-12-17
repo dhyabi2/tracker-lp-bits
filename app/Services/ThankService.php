@@ -50,25 +50,21 @@ final class ThankService
             $thank = $user->thank_torrent_logs()->create(['torrentid' => $torrent->id]);
             NexusCache::instance()?->forget(TorrentDetailRepository::THANKS_CACHE_KEY_PREFIX.(int) $torrent->id);
 
-            $sayThanksBonus = SiteConfig::current()->bonus->sayThanks();
-            $receiveThanksBonus = SiteConfig::current()->bonus->receiveThanks();
-
-            if ($sayThanksBonus > 0) {
-                $this->bonusLedger->credit(
-                    (int) $user->id,
-                    (float) $sayThanksBonus,
-                    BusinessType::SAY_THANKS,
-                    "torrent #{$torrent->id}"
-                );
-            }
-            if ($receiveThanksBonus > 0) {
-                $this->bonusLedger->credit(
-                    (int) $torrentOwner->id,
-                    (float) $receiveThanksBonus,
-                    BusinessType::RECEIVE_THANKS,
-                    "torrent #{$torrent->id}"
-                );
-            }
+            // Audit R2: award(), not credit() — same tolerant accrual
+            // rule as the web thanks path (tweak gate honored, disabled
+            // bonuses no-op instead of throwing).
+            $this->bonusLedger->award(
+                (int) $user->id,
+                (float) SiteConfig::current()->bonus->sayThanks(),
+                BusinessType::SAY_THANKS,
+                "torrent #{$torrent->id}"
+            );
+            $this->bonusLedger->award(
+                (int) $torrentOwner->id,
+                (float) SiteConfig::current()->bonus->receiveThanks(),
+                BusinessType::RECEIVE_THANKS,
+                "torrent #{$torrent->id}"
+            );
 
             return $thank;
         });

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
+use App\Enums\BusinessType;
 use App\Http\Requests\MakePollRequest;
 use App\Http\Requests\PolloverviewRequest;
 use App\Http\Requests\PollStoreRequest;
@@ -15,6 +17,7 @@ use App\Models\Poll;
 use App\Repositories\IndexRepository;
 use App\Repositories\PollRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Pagination;
 use App\Support\Strings;
@@ -42,6 +45,7 @@ class PollController extends BasePageController
         IndexRepository $indexRepository,
         ActorContext $actor,
         ?NexusCache $cache,
+        private readonly BonusLedgerServiceInterface $ledger,
     ) {
         $this->pollRepository = $pollRepository;
         $this->indexRepository = $indexRepository;
@@ -301,7 +305,10 @@ class PollController extends BasePageController
             return $this->fail([], 'Poll not found');
         }
 
-        if ($choice !== 255 && empty($poll->getAttribute("option{$choice}"))) {
+        // Audit P2: empty() rejects the legitimate option text "0" —
+        // the presence criterion is strict null/empty-string everywhere.
+        $optionValue = $poll->getAttribute("option{$choice}");
+        if ($choice !== 255 && ($optionValue === null || $optionValue === '')) {
             return $this->fail([], 'Invalid poll choice');
         }
 
@@ -321,6 +328,12 @@ class PollController extends BasePageController
             $this->cache->forget('current_poll_content');
             $this->cache->forget('current_poll_result', true);
         }
+
+        // Audit P5: the API channel awards the vote bonus exactly like the
+        // web one — the unique key in recordPollVote already guards
+        // against double-award on retries.
+        $pollvoteBonus = SiteConfig::current()->bonus->pollVote();
+        $this->ledger->award($userId, (float) $pollvoteBonus, BusinessType::POLL_VOTE, 'Poll vote');
 
         return $this->success(['success' => true], 'Vote recorded');
     }

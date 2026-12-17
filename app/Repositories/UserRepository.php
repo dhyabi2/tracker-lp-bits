@@ -348,6 +348,16 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function getByIds(array $ids, array $columns = ['*']): Collection
     {
+        // Audit D1: an explicit empty projection must not produce a SQL
+        // error — treat it as the default; a partial projection always
+        // carries id because the result is keyed by it.
+        if ($columns === []) {
+            $columns = ['*'];
+        }
+        if ($columns !== ['*'] && ! in_array('id', $columns, true)) {
+            $columns[] = 'id';
+        }
+
         return User::query()->find($ids, $columns)->keyBy('id');
     }
 

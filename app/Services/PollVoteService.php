@@ -41,7 +41,9 @@ final class PollVoteService
         $pollId = $poll['id'];
 
         $optionKey = "option{$choice}";
-        if ($choice !== 255 && empty($poll[$optionKey])) {
+        // Audit P2: strict presence check — "0" is a valid option text.
+        $optionValue = $poll[$optionKey] ?? null;
+        if ($choice !== 255 && ($optionValue === null || $optionValue === '')) {
             return false;
         }
 

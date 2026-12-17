@@ -71,12 +71,19 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
 
     public function allowOffer(int $offerId, string $allowedTime): bool
     {
-        return (bool) Offer::query()->where('id', $offerId)->update(['allowed' => OfferAllowed::ALLOWED->value, 'allowedtime' => $allowedTime]);
+        // Conditional transition — audit R1: two votes crossing the
+        // threshold together must not both notify. Only the request that
+        // actually flips the row gets true back.
+        return Offer::query()->where('id', $offerId)
+            ->where('allowed', '<>', OfferAllowed::ALLOWED->value)
+            ->update(['allowed' => OfferAllowed::ALLOWED->value, 'allowedtime' => $allowedTime]) === 1;
     }
 
     public function denyOffer(int $offerId): bool
     {
-        return (bool) Offer::query()->where('id', $offerId)->update(['allowed' => OfferAllowed::DENIED->value]);
+        return Offer::query()->where('id', $offerId)
+            ->where('allowed', '<>', OfferAllowed::DENIED->value)
+            ->update(['allowed' => OfferAllowed::DENIED->value]) === 1;
     }
 
     /**

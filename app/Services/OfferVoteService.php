@@ -9,7 +9,6 @@ use App\Contracts\Repositories\OfferRepositoryInterface;
 use App\Contracts\Repositories\OfferVoteRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
-use App\Enums\OfferAllowed;
 use App\Enums\Permission\PermissionEnum;
 use App\Repositories\MessageRepository;
 use App\Support\Config\SiteConfig;
@@ -20,6 +19,7 @@ use App\Support\RequestValues;
 use App\Support\Url;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /**
@@ -83,33 +83,55 @@ final class OfferVoteService
             throw new LogicException('Expected non-null offer.');
         }
 
-        if (! $this->offerVoteRepository->recordVote($offerid, $userid, $vote)) {
-            $this->abort(__('offers.std_already_voted'), view('components.offers.back_to_details', ['note' => __('offers.std_already_voted_note'), 'url' => "/web/offers?id={$offerid}&off_details=1"])->render(), false);
-        }
-
-        $this->offerVoteRepository->incrementVote($offerid, $vote);
-        $locale = Locale::userLocale((int) $offer->userid);
-
-        $offerVotes = $this->offerRepository->findOfferWithVotes($offerid);
-        if ($offerVotes === null) {
-            throw new LogicException('Expected non-null offer.');
-        }
-        $yeah = (int) $offerVotes->yeah;
-        $against = (int) $offerVotes->against;
+        $offervoteBonus = SiteConfig::current()->bonus->offerVote();
         $minoffervotes = SiteConfig::current()->main->minOfferVotes();
         $offeruptimeout = SiteConfig::current()->main->offerUploadTimeout(0);
-        $offervoteBonus = SiteConfig::current()->bonus->offerVote();
         $finishtime = date('Y-m-d H:i:s');
+
+        // Audit R1: vote record, counter, and the status transition commit
+        // together — a failure after the insert no longer strands the vote
+        // without its counter. The transition is a conditional UPDATE, so
+        // exactly one concurrent voter wins the flip; only the winner
+        // notifies after commit.
+        [$offerVotes, $wonAllow, $wonDeny] = DB::transaction(function () use ($offerid, $userid, $vote, $minoffervotes, $finishtime) {
+            if (! $this->offerVoteRepository->recordVote($offerid, $userid, $vote)) {
+                return [null, false, false];
+            }
+            $this->offerVoteRepository->incrementVote($offerid, $vote);
+
+            $offerVotes = $this->offerRepository->findOfferWithVotes($offerid);
+            if ($offerVotes === null) {
+                throw new LogicException('Expected non-null offer.');
+            }
+            $yeah = (int) $offerVotes->yeah;
+            $against = (int) $offerVotes->against;
+            $wonAllow = false;
+            $wonDeny = false;
+            if (($yeah - $against) >= $minoffervotes) {
+                $wonAllow = $this->offerRepository->allowOffer($offerid, $finishtime);
+            }
+            if (! $wonAllow && ($against - $yeah) >= $minoffervotes) {
+                $wonDeny = $this->offerRepository->denyOffer($offerid);
+            }
+
+            return [$offerVotes, $wonAllow, $wonDeny];
+        });
+
+        if ($offerVotes === null) {
+            $this->abort(__('offers.std_already_voted'), view('components.offers.back_to_details', ['note' => __('offers.std_already_voted_note'), 'url' => "/web/offers?id={$offerid}&off_details=1"])->render(), false);
+            throw new LogicException('Expected abort to stop execution.');
+        }
+
+        $locale = Locale::userLocale((int) $offer->userid);
         $url = Url::absolute($this->baseUrl())."/web/offers?id={$offerid}&off_details=1";
 
-        if (($yeah - $against) >= $minoffervotes && $offerVotes->allowed !== OfferAllowed::ALLOWED) {
+        if ($wonAllow) {
             if ($offeruptimeout) {
                 $timeouthour = (int) floor($offeruptimeout / 3600);
                 $timeoutnote = Locale::trans('offer.msg_you_must_upload_in', [], $locale).$timeouthour.Locale::trans('offer.msg_hours_otherwise', [], $locale);
             } else {
                 $timeoutnote = '';
             }
-            $this->offerRepository->allowOffer($offerid, $finishtime);
             $this->messageRepository->add([
                 'sender' => null,
                 'subject' => Locale::trans('offer.msg_your_offer_allowed', [], $locale),
@@ -119,8 +141,7 @@ final class OfferVoteService
             ]);
             Log::writeWithContext("System allowed offer {$offerVotes->name}", 'normal');
         }
-        if (($against - $yeah) >= $minoffervotes && $offerVotes->allowed !== OfferAllowed::DENIED) {
-            $this->offerRepository->denyOffer($offerid);
+        if ($wonDeny) {
             $this->messageRepository->add([
                 'sender' => null,
                 'subject' => Locale::trans('offer.msg_offer_deleted', [], $locale),

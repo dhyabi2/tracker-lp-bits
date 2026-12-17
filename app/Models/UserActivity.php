@@ -56,7 +56,7 @@ class UserActivity extends Model
         'last_announce_at' => 'datetime',
         'last_browse' => 'datetime:U',
         'last_music' => 'datetime:U',
-        'last_catchup' => 'datetime:U',
+        'last_catchup' => 'integer',
     ];
 
     public function getConnectionName(): string

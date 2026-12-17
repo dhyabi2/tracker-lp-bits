@@ -224,4 +224,35 @@ final class BonusExchangeServicesTest extends TestCase
         }
         $this->assertSame(0.0, $this->bonusOf($richRatio->id));
     }
+
+    public function test_charity_credit_sum_equals_debit_for_indivisible_shares(): void
+    {
+        // Audit B1 regression: 1000 points over 3 receivers — shares of
+        // 333.3/333.3/333.4 in whole tenths, sum exactly the debit; the
+        // lowest id deterministically collects the remainder tenth.
+        /** @var User $sender */
+        $sender = User::factory()->create(['seedbonus' => 100000.0, 'downloaded' => 0]);
+        $receiverIds = [];
+        foreach ([1, 2, 3] as $i) {
+            /** @var User $receiver */
+            $receiver = User::factory()->create([
+                'seedbonus' => 0.0,
+                'uploaded' => 2000000000,
+                'downloaded' => 11811160064,
+                'enabled' => 1,
+            ]);
+            $receiverIds[] = (int) $receiver->getKey();
+        }
+        sort($receiverIds);
+        $service = app(GiftExchangeService::class);
+        $request = Request::create('/', 'POST', ['bonuscharity' => '1000', 'ratiocharity' => '0.5']);
+
+        $service->sendCharity($request, $this->actor($sender), 1000.0, '/');
+
+        $this->assertSame(333.4, $this->bonusOf($receiverIds[0]));
+        $this->assertSame(333.3, $this->bonusOf($receiverIds[1]));
+        $this->assertSame(333.3, $this->bonusOf($receiverIds[2]));
+        $sum = array_sum(array_map(fn (int $rid) => $this->bonusOf($rid), $receiverIds));
+        $this->assertEqualsWithDelta(1000.0, $sum, 0.0001);
+    }
 }

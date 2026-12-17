@@ -130,4 +130,24 @@ class BonusConsumptionRepository extends BaseRepository
             ->whereRaw('? > uploaded/downloaded', [$ratioCharity])
             ->increment('seedbonus', $amount);
     }
+
+    /**
+     * Increment seedbonus for a fixed set of receiver ids. Audit B2: the
+     * charity debit and the distribution must agree on the receiver set —
+     * re-evaluating the ratio predicate inside the distribution UPDATE lets
+     * the set drift between the count and the write.
+     *
+     * @param  list<int>  $ids
+     * @return int number of affected rows
+     */
+    public function incrementSeedbonusForUsers(array $ids, float $amount): int
+    {
+        if ($ids === [] || $amount == 0.0) {
+            return 0;
+        }
+
+        return User::query()
+            ->whereIn('id', $ids)
+            ->increment('seedbonus', $amount);
+    }
 }

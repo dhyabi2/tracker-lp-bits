@@ -353,7 +353,7 @@ class User extends Authenticatable implements FilamentUser, HasName
         'lastwarned' => 'datetime',
         'last_browse' => 'datetime:U',
         'last_music' => 'datetime:U',
-        'last_catchup' => 'datetime:U',
+        'last_catchup' => 'integer',
         'donoruntil' => 'datetime',
         'warneduntil' => 'datetime',
         'noaduntil' => 'datetime',
