@@ -147,6 +147,18 @@ final class PageLayoutRepositoryTest extends TestCase
         $this->assertSame(1, $this->repository->getUnreadMessageCount(10));
     }
 
+    public function test_get_unread_message_count_excludes_receiver_deleted_rows(): void
+    {
+        // M3 regression: rows hidden at the receiver (location 0) are excluded
+        // from the inbox count — the unread counter must agree with it.
+        DB::table('messages')->insert([
+            ['sender' => 1, 'receiver' => 10, 'added' => now()->toDateTimeString(), 'subject' => 'a', 'msg' => 'x', 'location' => 1, 'unread' => 1, 'saved' => 0],
+            ['sender' => 2, 'receiver' => 10, 'added' => now()->toDateTimeString(), 'subject' => 'b', 'msg' => 'y', 'location' => 0, 'unread' => 1, 'saved' => 1],
+        ]);
+
+        $this->assertSame(1, $this->repository->getUnreadMessageCount(10));
+    }
+
     public function test_get_unread_news_count_returns_zero_when_none(): void
     {
         $this->assertSame(0, $this->repository->getUnreadNewsCount(null));

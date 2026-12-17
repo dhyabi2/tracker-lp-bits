@@ -258,7 +258,7 @@ class MessagePageService
             $boxArr = (array) $box;
             $boxes[] = [
                 'id' => (int) $boxArr['id'],
-                'name' => htmlspecialchars((string) $boxArr['name']),
+                'name' => (string) $boxArr['name'],
             ];
         }
 

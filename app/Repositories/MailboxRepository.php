@@ -44,15 +44,21 @@ class MailboxRepository extends BaseRepository
      */
     public function addMailboxes(int $userId, array $names): void
     {
-        $box = $this->getNextMailboxNumber($userId);
-        foreach ($names as $name) {
-            $name = trim((string) $name);
-            if ($name === '') {
-                continue;
+        DB::transaction(function () use ($userId, $names) {
+            // Lock the user row so concurrent additions for the same user
+            // serialize — the (userid, boxnumber) pair has no unique index,
+            // and a bare max()+insert race hands two folders one number.
+            DB::table('users')->where('id', $userId)->lockForUpdate()->value('id');
+            $box = $this->getNextMailboxNumber($userId);
+            foreach ($names as $name) {
+                $name = trim((string) $name);
+                if ($name === '') {
+                    continue;
+                }
+                $box++;
+                DB::table('pmboxes')->insert(['userid' => $userId, 'name' => $name, 'boxnumber' => $box]);
             }
-            $box++;
-            DB::table('pmboxes')->insert(['userid' => $userId, 'name' => $name, 'boxnumber' => $box]);
-        }
+        });
     }
 
     public function updateMailbox(int $userId, int $boxId, string $newName): void
@@ -64,10 +70,13 @@ class MailboxRepository extends BaseRepository
     {
         DB::transaction(function () use ($userId, $boxId, $boxNumber) {
             DB::table('pmboxes')->where('id', $boxId)->where('userid', $userId)->delete();
+            // Receiver-side rows in the deleted box: where the sender kept a
+            // copy the row must survive for their outbox — hide it from the
+            // receiver (location 0); rows without any other copy are dropped.
+            // The sender's own copies are never touched by a receiver-side
+            // folder deletion.
             Message::query()->where('saved', true)->where('location', $boxNumber)->where('receiver', $userId)->update(['location' => 0]);
-            Message::query()->where('saved', true)->where('sender', $userId)->update(['saved' => false]);
             Message::query()->where('saved', false)->where('location', $boxNumber)->where('receiver', $userId)->delete();
-            Message::query()->where('location', 0)->where('saved', true)->where('sender', $userId)->delete();
         });
     }
 }

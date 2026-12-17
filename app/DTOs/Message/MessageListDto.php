@@ -23,7 +23,14 @@ final readonly class MessageListDto
 
     public static function fromRequest(Request $request, int $userId): self
     {
-        $mailbox = max(0, (int) $request->input('mailbox', 0));
+        // Mailbox contract: default is the inbox (1), matching the web UI;
+        // -1 selects the outbox. A bare 0 meant "unset" in legacy callers —
+        // clamp it to the inbox rather than listing receiver-deleted rows
+        // (location 0), and never clamp -1 up into the receiver branch.
+        $mailbox = (int) $request->input('mailbox', 1);
+        if ($mailbox === 0) {
+            $mailbox = 1;
+        }
         $rawUnread = $request->input('unread');
         $unread = match (true) {
             $rawUnread === true || $rawUnread === 'yes' || $rawUnread === '1' => true,

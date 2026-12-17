@@ -220,6 +220,7 @@ class MessageRepository extends BaseRepository
     {
         return Message::query()
             ->where('receiver', $userId)
+            ->where('location', '<>', 0)
             ->where('unread', true)
             ->with('send_user')
             ->orderByDesc('id')
@@ -233,6 +234,7 @@ class MessageRepository extends BaseRepository
     {
         $rows = Message::query()
             ->where('receiver', $userId)
+            ->where('location', '<>', 0)
             ->where('unread', true)
             ->where('id', '>', $lastPmId)
             ->with('send_user')

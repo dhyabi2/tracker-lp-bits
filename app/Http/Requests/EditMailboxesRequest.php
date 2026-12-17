@@ -23,12 +23,21 @@ class EditMailboxesRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        return [
+        $rules = [
             'action2' => 'nullable|string',
             'new1' => 'nullable|string|max:14',
             'new2' => 'nullable|string|max:14',
             'new3' => 'nullable|string|max:14',
         ];
+        // Rename fields are dynamic edit{id} keys — same 14-char cap as the
+        // add fields (pmboxes.name is varchar(15), the browser caps at 14).
+        foreach (array_keys($this->all()) as $key) {
+            if (is_string($key) && preg_match('/^edit\d+$/', $key)) {
+                $rules[$key] = 'nullable|string|max:14';
+            }
+        }
+
+        return $rules;
     }
 
     protected function failedValidation(Validator $validator): void
