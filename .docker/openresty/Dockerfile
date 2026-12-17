@@ -2,7 +2,7 @@
 FROM openresty/openresty:alpine@sha256:8994aa2aaab5f52fe4de69264af620b4b5da47dfd418e862bbcd931e11a60e83
 
 # 安装基础依赖
-RUN apk add --no-cache gettext~=1.0 bash~=5.3 curl~=8.23 openssl~=3.5 socat~=1.8
+RUN apk add --no-cache gettext~=1.0 bash~=5.3 curl~=8 openssl~=3.5 socat~=1.8
 
 # Base-image CVE treadmill: the digest-pinned base accumulates CVEs
 # (libexpat, libpng, …) faster than the pin is bumped. Upgrade all
