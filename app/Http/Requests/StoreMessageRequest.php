@@ -23,7 +23,7 @@ class StoreMessageRequest extends FormRequest
             'receiver' => 'required_without:forward|integer|min:1',
             'origmsg' => 'nullable|integer|min:0',
             'body' => 'required|string',
-            'subject' => 'nullable|string|max:255',
+            'subject' => 'nullable|string|max:128',
             'forward' => 'nullable|string|in:1',
             'to' => 'required_with:forward|string',
             'save' => 'nullable|string|in:yes',

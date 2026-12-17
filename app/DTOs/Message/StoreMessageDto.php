@@ -30,7 +30,7 @@ final readonly class StoreMessageDto
     {
         $validated = $request->validate([
             'receiver' => 'required|integer|exists:users,id',
-            'subject' => 'required|string|max:255',
+            'subject' => 'required|string|max:128',
             'msg' => 'required|string',
         ]);
 

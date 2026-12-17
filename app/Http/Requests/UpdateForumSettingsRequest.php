@@ -27,7 +27,7 @@ class UpdateForumSettingsRequest extends FormRequest
             'avatars' => 'sometimes|in:yes',
             'signatures' => 'sometimes|in:yes',
             'clicktopic' => 'sometimes|in:firstpage,lastpage,0,1',
-            'signature' => 'sometimes|nullable|string|max:30000',
+            'signature' => 'sometimes|nullable|string|max:800',
             'ttlastpost' => 'sometimes|in:yes',
         ];
     }

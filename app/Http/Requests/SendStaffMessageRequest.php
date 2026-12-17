@@ -22,7 +22,7 @@ class SendStaffMessageRequest extends FormRequest
     {
         return [
             'sender' => 'nullable|string|in:self,system',
-            'subject' => 'nullable|string|max:255',
+            'subject' => 'nullable|string|max:128',
             'msg' => 'required|string',
             'classes' => 'required|array|min:1',
             'classes.*' => 'integer|min:0',

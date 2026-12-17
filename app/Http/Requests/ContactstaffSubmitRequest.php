@@ -22,7 +22,7 @@ class ContactstaffSubmitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'subject' => 'nullable|string|max:255',
+            'subject' => 'nullable|string|max:128',
             'msg' => 'nullable|string',
             'receiver' => 'nullable|integer',
             'imagehash' => 'nullable|string|max:255',
