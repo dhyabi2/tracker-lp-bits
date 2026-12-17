@@ -350,10 +350,11 @@ final class ExplainPlanRegressionTest extends TestCase
 
     public function test_unread_forum_topics_use_index(): void
     {
+        $user = User::factory()->create();
         Topic::factory()->create(['lastpost' => 1]);
 
         $queries = $this->captureQueries(
-            fn () => app(TopicRepository::class)->getUnreadTopics(0, null, 100)
+            fn () => app(TopicRepository::class)->getUnreadTopics($user->id, 0, null, 100)
         );
 
         $plan = $this->explainFirstForTable($queries, 'topics', 'unread forum topics');

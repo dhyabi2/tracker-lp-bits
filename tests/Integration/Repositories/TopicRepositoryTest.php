@@ -42,11 +42,11 @@ final class TopicRepositoryTest extends TestCase
     public function test_topic_exists_returns_forum_id_when_found(): void
     {
         $forum = Forum::factory()->create();
-        $topic = Topic::factory()->create(['forumid' => $forum->id]);
+        $topic = Topic::factory()->create(['forumid' => $forum->getKey()]);
 
-        $forumId = $this->repository->topicExists($topic->id);
+        $forumId = $this->repository->topicExists($topic->getKey());
 
-        $this->assertSame($forum->id, $forumId);
+        $this->assertSame($forum->getKey(), $forumId);
     }
 
     public function test_topic_exists_returns_null_when_not_found(): void
@@ -60,10 +60,10 @@ final class TopicRepositoryTest extends TestCase
     {
         $topic = Topic::factory()->create();
 
-        $result = $this->repository->getTopic($topic->id);
+        $result = $this->repository->getTopic($topic->getKey());
 
         $this->assertNotNull($result);
-        $this->assertSame($topic->id, $result->id);
+        $this->assertSame($topic->getKey(), $result->getKey());
     }
 
     public function test_get_topic_returns_null_when_not_found(): void
@@ -76,9 +76,9 @@ final class TopicRepositoryTest extends TestCase
     public function test_get_topic_with_user_eager_loads_user(): void
     {
         $user = User::factory()->create();
-        $topic = Topic::factory()->create(['userid' => $user->id]);
+        $topic = Topic::factory()->create(['userid' => $user->getKey()]);
 
-        $result = $this->repository->getTopicWithUser($topic->id);
+        $result = $this->repository->getTopicWithUser($topic->getKey());
 
         $this->assertNotNull($result);
         $this->assertTrue($result->relationLoaded('user'));
@@ -89,14 +89,14 @@ final class TopicRepositoryTest extends TestCase
         $forum = Forum::factory()->create();
         $user = User::factory()->create();
 
-        $topicId = $this->repository->createTopic($user->id, $forum->id, 'Test subject');
+        $topicId = $this->repository->createTopic($user->getKey(), $forum->getKey(), 'Test subject');
 
         $this->assertGreaterThan(0, $topicId);
         $this->assertDatabaseHas('topics', [
             'id' => $topicId,
             'subject' => 'Test subject',
-            'forumid' => $forum->id,
-            'userid' => $user->id,
+            'forumid' => $forum->getKey(),
+            'userid' => $user->getKey(),
         ]);
     }
 
@@ -104,35 +104,35 @@ final class TopicRepositoryTest extends TestCase
     {
         $topic = Topic::factory()->create(['subject' => 'Old subject']);
 
-        $this->repository->updateTopicSubject($topic->id, 'New subject');
+        $this->repository->updateTopicSubject($topic->getKey(), 'New subject');
 
-        $this->assertSame('New subject', Topic::query()->where('id', $topic->id)->value('subject'));
+        $this->assertSame('New subject', Topic::query()->where('id', $topic->getKey())->value('subject'));
     }
 
     public function test_get_topic_forum_id_returns_forum_id(): void
     {
         $forum = Forum::factory()->create();
-        $topic = Topic::factory()->create(['forumid' => $forum->id]);
+        $topic = Topic::factory()->create(['forumid' => $forum->getKey()]);
 
-        $result = $this->repository->getTopicForumId($topic->id);
+        $result = $this->repository->getTopicForumId($topic->getKey());
 
-        $this->assertSame($forum->id, $result);
+        $this->assertSame($forum->getKey(), $result);
     }
 
     public function test_increment_topic_views_increments_views(): void
     {
         $topic = Topic::factory()->create(['views' => 10]);
 
-        $this->repository->incrementTopicViews($topic->id);
+        $this->repository->incrementTopicViews($topic->getKey());
 
-        $this->assertSame(11, (int) Topic::query()->where('id', $topic->id)->value('views'));
+        $this->assertSame(11, (int) Topic::query()->where('id', $topic->getKey())->value('views'));
     }
 
     public function test_get_topic_subject_returns_subject(): void
     {
         $topic = Topic::factory()->create(['subject' => 'My topic']);
 
-        $result = $this->repository->getTopicSubject($topic->id);
+        $result = $this->repository->getTopicSubject($topic->getKey());
 
         $this->assertSame('My topic', $result);
     }
@@ -140,11 +140,11 @@ final class TopicRepositoryTest extends TestCase
     public function test_get_topic_id_by_post_returns_topic_id(): void
     {
         $topic = Topic::factory()->create();
-        $post = Post::factory()->create(['topicid' => $topic->id]);
+        $post = Post::factory()->create(['topicid' => $topic->getKey()]);
 
-        $result = $this->repository->getTopicIdByPost($post->id);
+        $result = $this->repository->getTopicIdByPost($post->getKey());
 
-        $this->assertSame($topic->id, $result);
+        $this->assertSame($topic->getKey(), $result);
     }
 
     public function test_get_topic_id_by_post_returns_null_for_nonexistent(): void
@@ -167,35 +167,35 @@ final class TopicRepositoryTest extends TestCase
     {
         $topic = Topic::factory()->create();
 
-        $result = $this->repository->getTopicById($topic->id);
+        $result = $this->repository->getTopicById($topic->getKey());
 
-        $this->assertSame($topic->id, $result->id);
+        $this->assertSame($topic->getKey(), $result->getKey());
     }
 
     public function test_get_last_topics_by_forums_returns_latest_per_forum(): void
     {
         $forum1 = Forum::factory()->create();
         $forum2 = Forum::factory()->create();
-        Topic::factory()->create(['forumid' => $forum1->id, 'lastpost' => 100]);
-        $latest1 = Topic::factory()->create(['forumid' => $forum1->id, 'lastpost' => 200]);
-        $latest2 = Topic::factory()->create(['forumid' => $forum2->id, 'lastpost' => 300]);
+        Topic::factory()->create(['forumid' => $forum1->getKey(), 'lastpost' => 100]);
+        $latest1 = Topic::factory()->create(['forumid' => $forum1->getKey(), 'lastpost' => 200]);
+        $latest2 = Topic::factory()->create(['forumid' => $forum2->getKey(), 'lastpost' => 300]);
 
-        $result = $this->repository->getLastTopicsByForums([$forum1->id, $forum2->id]);
+        $result = $this->repository->getLastTopicsByForums([$forum1->getKey(), $forum2->getKey()]);
 
-        $this->assertSame($latest1->id, $result[$forum1->id]->id);
-        $this->assertSame($latest2->id, $result[$forum2->id]->id);
+        $this->assertSame($latest1->getKey(), $result[$forum1->getKey()]->getKey());
+        $this->assertSame($latest2->getKey(), $result[$forum2->getKey()]->getKey());
     }
 
     public function test_get_last_topics_by_forums_skips_forums_without_topics(): void
     {
         $forum = Forum::factory()->create();
         $empty = Forum::factory()->create();
-        Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 100]);
+        Topic::factory()->create(['forumid' => $forum->getKey(), 'lastpost' => 100]);
 
-        $result = $this->repository->getLastTopicsByForums([$forum->id, $empty->id]);
+        $result = $this->repository->getLastTopicsByForums([$forum->getKey(), $empty->getKey()]);
 
-        $this->assertArrayHasKey($forum->id, $result);
-        $this->assertArrayNotHasKey($empty->id, $result);
+        $this->assertArrayHasKey($forum->getKey(), $result);
+        $this->assertArrayNotHasKey($empty->getKey(), $result);
     }
 
     public function test_get_last_topics_by_forums_empty_input_returns_empty(): void
@@ -206,9 +206,9 @@ final class TopicRepositoryTest extends TestCase
     public function test_get_topics_by_forum_returns_count_and_rows(): void
     {
         $forum = Forum::factory()->create();
-        Topic::factory()->count(3)->create(['forumid' => $forum->id]);
+        Topic::factory()->count(3)->create(['forumid' => $forum->getKey()]);
 
-        $result = $this->repository->getTopicsByForum($forum->id, '', 'lastpost', 'desc', 0, 10);
+        $result = $this->repository->getTopicsByForum($forum->getKey(), '', 'lastpost', 'desc', 0, 10);
 
         $this->assertSame(3, $result['count']);
         $this->assertCount(3, $result['rows']);
@@ -218,10 +218,10 @@ final class TopicRepositoryTest extends TestCase
     {
         $user = User::factory()->create();
         $forum = Forum::factory()->create();
-        Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 200]);
-        Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 300]);
+        Topic::factory()->create(['forumid' => $forum->getKey(), 'lastpost' => 200]);
+        Topic::factory()->create(['forumid' => $forum->getKey(), 'lastpost' => 300]);
 
-        $result = $this->repository->getUnreadTopics($user->id, 100, null, 10);
+        $result = $this->repository->getUnreadTopics($user->getKey(), 100, null, 10);
 
         $this->assertGreaterThanOrEqual(2, $result->count());
     }
@@ -234,27 +234,27 @@ final class TopicRepositoryTest extends TestCase
         // stay reachable.
         $user = User::factory()->create();
         $forum = Forum::factory()->create();
-        $read = Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 300]);
-        $unread = Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 200]);
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $read->id, 'lastpostread' => 300]);
+        $read = Topic::factory()->create(['forumid' => $forum->getKey(), 'lastpost' => 300]);
+        $unread = Topic::factory()->create(['forumid' => $forum->getKey(), 'lastpost' => 200]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $read->getKey(), 'lastpostread' => 300]);
 
-        $result = $this->repository->getUnreadTopics($user->id, 100, null, 10);
+        $result = $this->repository->getUnreadTopics($user->getKey(), 100, null, 10);
 
         $ids = $result->pluck('id')->all();
-        $this->assertContains($unread->id, $ids);
-        $this->assertNotContains($read->id, $ids);
+        $this->assertContains($unread->getKey(), $ids);
+        $this->assertNotContains($read->getKey(), $ids);
     }
 
     public function test_get_unread_topics_includes_read_topic_with_newer_posts(): void
     {
         $user = User::factory()->create();
         $forum = Forum::factory()->create();
-        $topic = Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 300]);
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic->id, 'lastpostread' => 250]);
+        $topic = Topic::factory()->create(['forumid' => $forum->getKey(), 'lastpost' => 300]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $topic->getKey(), 'lastpostread' => 250]);
 
-        $result = $this->repository->getUnreadTopics($user->id, 100, null, 10);
+        $result = $this->repository->getUnreadTopics($user->getKey(), 100, null, 10);
 
-        $this->assertContains($topic->id, $result->pluck('id')->all());
+        $this->assertContains($topic->getKey(), $result->pluck('id')->all());
     }
 
     public function test_set_topic_last_post_never_moves_backward(): void
@@ -262,10 +262,10 @@ final class TopicRepositoryTest extends TestCase
         // Audit F4 regression.
         $topic = Topic::factory()->create(['lastpost' => 300]);
 
-        $this->repository->setTopicLastPost($topic->id, 250);
-        $this->assertSame(300, (int) Topic::query()->where('id', $topic->id)->value('lastpost'));
+        $this->repository->setTopicLastPost($topic->getKey(), 250);
+        $this->assertSame(300, (int) Topic::query()->where('id', $topic->getKey())->value('lastpost'));
 
-        $this->repository->setTopicLastPost($topic->id, 350);
-        $this->assertSame(350, (int) Topic::query()->where('id', $topic->id)->value('lastpost'));
+        $this->repository->setTopicLastPost($topic->getKey(), 350);
+        $this->assertSame(350, (int) Topic::query()->where('id', $topic->getKey())->value('lastpost'));
     }
 }

@@ -35,12 +35,12 @@ final class TopicReadStateRepositoryTest extends TestCase
         $user = User::factory()->create();
         $topic = Topic::factory()->create();
 
-        $result = $this->repository->markPostRead($user->id, $topic->id, 500, 0);
+        $result = $this->repository->markPostRead($user->getKey(), $topic->getKey(), 500, 0);
 
         $this->assertTrue($result);
         $this->assertDatabaseHas('readposts', [
-            'userid' => $user->id,
-            'topicid' => $topic->id,
+            'userid' => $user->getKey(),
+            'topicid' => $topic->getKey(),
             'lastpostread' => 500,
         ]);
     }
@@ -49,24 +49,24 @@ final class TopicReadStateRepositoryTest extends TestCase
     {
         $user = User::factory()->create();
         $topic = Topic::factory()->create();
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic->id, 'lastpostread' => 400]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $topic->getKey(), 'lastpostread' => 400]);
 
-        $result = $this->repository->markPostRead($user->id, $topic->id, 500, 450);
+        $result = $this->repository->markPostRead($user->getKey(), $topic->getKey(), 500, 450);
 
         $this->assertTrue($result);
-        $this->assertSame(500, (int) DB::table('readposts')->where('userid', $user->id)->where('topicid', $topic->id)->value('lastpostread'));
+        $this->assertSame(500, (int) DB::table('readposts')->where('userid', $user->getKey())->where('topicid', $topic->getKey())->value('lastpostread'));
     }
 
     public function test_mark_post_read_does_not_update_when_post_id_below_catchup(): void
     {
         $user = User::factory()->create();
         $topic = Topic::factory()->create();
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic->id, 'lastpostread' => 500]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $topic->getKey(), 'lastpostread' => 500]);
 
-        $result = $this->repository->markPostRead($user->id, $topic->id, 400, 500);
+        $result = $this->repository->markPostRead($user->getKey(), $topic->getKey(), 400, 500);
 
         $this->assertTrue($result);
-        $this->assertSame(500, (int) DB::table('readposts')->where('userid', $user->id)->where('topicid', $topic->id)->value('lastpostread'));
+        $this->assertSame(500, (int) DB::table('readposts')->where('userid', $user->getKey())->where('topicid', $topic->getKey())->value('lastpostread'));
     }
 
     public function test_concurrent_newer_write_is_not_regressed_by_older_write(): void
@@ -76,11 +76,11 @@ final class TopicReadStateRepositoryTest extends TestCase
         // guard — the update itself is forward-only.
         $user = User::factory()->create();
         $topic = Topic::factory()->create();
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic->id, 'lastpostread' => 110]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $topic->getKey(), 'lastpostread' => 110]);
 
-        $this->repository->markPostRead($user->id, $topic->id, 100, 90);
+        $this->repository->markPostRead($user->getKey(), $topic->getKey(), 100, 90);
 
-        $this->assertSame(110, (int) DB::table('readposts')->where('userid', $user->id)->where('topicid', $topic->id)->value('lastpostread'));
+        $this->assertSame(110, (int) DB::table('readposts')->where('userid', $user->getKey())->where('topicid', $topic->getKey())->value('lastpostread'));
     }
 
     public function test_get_last_read_posts_returns_map_when_rows_exist(): void
@@ -88,14 +88,14 @@ final class TopicReadStateRepositoryTest extends TestCase
         $user = User::factory()->create();
         $topic1 = Topic::factory()->create();
         $topic2 = Topic::factory()->create();
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic1->id, 'lastpostread' => 500]);
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic2->id, 'lastpostread' => 600]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $topic1->getKey(), 'lastpostread' => 500]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $topic2->getKey(), 'lastpostread' => 600]);
 
-        $result = $this->repository->getLastReadPosts($user->id);
+        $result = $this->repository->getLastReadPosts($user->getKey());
 
         $this->assertNotNull($result);
-        $this->assertSame(500, $result[$topic1->id]);
-        $this->assertSame(600, $result[$topic2->id]);
+        $this->assertSame(500, $result[$topic1->getKey()]);
+        $this->assertSame(600, $result[$topic2->getKey()]);
     }
 
     public function test_get_last_read_posts_returns_null_when_no_rows(): void
@@ -110,11 +110,11 @@ final class TopicReadStateRepositoryTest extends TestCase
         $user = User::factory()->create();
         $topic1 = Topic::factory()->create();
         $topic2 = Topic::factory()->create();
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic1->id, 'lastpostread' => 500]);
-        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic2->id, 'lastpostread' => 600]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $topic1->getKey(), 'lastpostread' => 500]);
+        DB::table('readposts')->insert(['userid' => $user->getKey(), 'topicid' => $topic2->getKey(), 'lastpostread' => 600]);
 
-        $this->repository->clearReadPosts($user->id);
+        $this->repository->clearReadPosts($user->getKey());
 
-        $this->assertDatabaseMissing('readposts', ['userid' => $user->id]);
+        $this->assertDatabaseMissing('readposts', ['userid' => $user->getKey()]);
     }
 }
