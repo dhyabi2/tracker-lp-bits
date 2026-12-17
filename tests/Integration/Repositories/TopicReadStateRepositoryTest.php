@@ -69,6 +69,20 @@ final class TopicReadStateRepositoryTest extends TestCase
         $this->assertSame(500, (int) DB::table('readposts')->where('userid', $user->id)->where('topicid', $topic->id)->value('lastpostread'));
     }
 
+    public function test_concurrent_newer_write_is_not_regressed_by_older_write(): void
+    {
+        // Audit F3 regression: an update carrying a smaller post id must
+        // not overwrite a newer cursor even when both pass the catchup
+        // guard — the update itself is forward-only.
+        $user = User::factory()->create();
+        $topic = Topic::factory()->create();
+        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic->id, 'lastpostread' => 110]);
+
+        $this->repository->markPostRead($user->id, $topic->id, 100, 90);
+
+        $this->assertSame(110, (int) DB::table('readposts')->where('userid', $user->id)->where('topicid', $topic->id)->value('lastpostread'));
+    }
+
     public function test_get_last_read_posts_returns_map_when_rows_exist(): void
     {
         $user = User::factory()->create();

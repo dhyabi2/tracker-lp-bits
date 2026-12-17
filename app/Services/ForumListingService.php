@@ -285,12 +285,14 @@ final class ForumListingService
         $beforepostid = (int) (request()->query('beforepostid') ?? 0);
         $maxresults = 25;
         $lastCatchup = (int) $actor->value('last_catchup', 0);
-        $unreadTopics = $this->topicRepository->getUnreadTopics($lastCatchup, $beforepostid ?: null, 100);
+        $unreadTopics = $this->topicRepository->getUnreadTopics($actor->id, $lastCatchup, $beforepostid ?: null, 100);
 
         $topics = [];
         $n = 0;
         $uc = UserDisplay::currentClass();
         $topiclastpost = 0;
+        $lastShownLastpost = 0;
+        $hasMore = false;
 
         foreach ($unreadTopics as $topic) {
             $arr = $topic->toArray();
@@ -310,6 +312,7 @@ final class ForumListingService
             }
             $n++;
             if ($n > $maxresults) {
+                $hasMore = true;
                 break;
             }
 
@@ -321,12 +324,16 @@ final class ForumListingService
                 forumId: $forumid,
                 forumName: (string) ($a['name'] ?? ''),
             );
+            // Audit F5: the continuation cursor must point at the last
+            // emitted row — the fetch uses a strict `<` comparison, so a
+            // cursor taken from the first unshown row skips exactly it.
+            $lastShownLastpost = $topiclastpost;
         }
 
         return new UnreadTopicsViewModel(
             siteName: SiteConfig::current()->basic->siteName(),
             topics: $topics,
-            moreBeforePostId: $n > $maxresults ? $topiclastpost : null,
+            moreBeforePostId: $hasMore && $lastShownLastpost > 0 ? $lastShownLastpost : null,
         );
     }
 

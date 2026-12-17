@@ -10,6 +10,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Repositories\TopicRepository;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -215,12 +216,56 @@ final class TopicRepositoryTest extends TestCase
 
     public function test_get_unread_topics_returns_topics_after_catchup(): void
     {
+        $user = User::factory()->create();
         $forum = Forum::factory()->create();
         Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 200]);
         Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 300]);
 
-        $result = $this->repository->getUnreadTopics(100, null, 10);
+        $result = $this->repository->getUnreadTopics($user->id, 100, null, 10);
 
         $this->assertGreaterThanOrEqual(2, $result->count());
+    }
+
+    public function test_get_unread_topics_excludes_already_read_in_sql(): void
+    {
+        // Audit F6 regression: read-state filtering in the query itself —
+        // a topic whose readposts cursor covers its lastpost is not even
+        // fetched, so deep unread rows beyond the first page of candidates
+        // stay reachable.
+        $user = User::factory()->create();
+        $forum = Forum::factory()->create();
+        $read = Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 300]);
+        $unread = Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 200]);
+        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $read->id, 'lastpostread' => 300]);
+
+        $result = $this->repository->getUnreadTopics($user->id, 100, null, 10);
+
+        $ids = $result->pluck('id')->all();
+        $this->assertContains($unread->id, $ids);
+        $this->assertNotContains($read->id, $ids);
+    }
+
+    public function test_get_unread_topics_includes_read_topic_with_newer_posts(): void
+    {
+        $user = User::factory()->create();
+        $forum = Forum::factory()->create();
+        $topic = Topic::factory()->create(['forumid' => $forum->id, 'lastpost' => 300]);
+        DB::table('readposts')->insert(['userid' => $user->id, 'topicid' => $topic->id, 'lastpostread' => 250]);
+
+        $result = $this->repository->getUnreadTopics($user->id, 100, null, 10);
+
+        $this->assertContains($topic->id, $result->pluck('id')->all());
+    }
+
+    public function test_set_topic_last_post_never_moves_backward(): void
+    {
+        // Audit F4 regression.
+        $topic = Topic::factory()->create(['lastpost' => 300]);
+
+        $this->repository->setTopicLastPost($topic->id, 250);
+        $this->assertSame(300, (int) Topic::query()->where('id', $topic->id)->value('lastpost'));
+
+        $this->repository->setTopicLastPost($topic->id, 350);
+        $this->assertSame(350, (int) Topic::query()->where('id', $topic->id)->value('lastpost'));
     }
 }

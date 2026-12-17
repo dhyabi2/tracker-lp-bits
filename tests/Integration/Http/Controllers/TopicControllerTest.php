@@ -213,11 +213,6 @@ final class TopicControllerTest extends TestCase
         $topicModRepo->shouldReceive('deleteTopic')->once();
         app()->instance(TopicModerationRepository::class, $topicModRepo);
 
-        /** @var PostRepository&Mockery\MockInterface $postRepo */
-        $postRepo = Mockery::mock(PostRepository::class);
-        $postRepo->shouldReceive('countTopicPosts')->once()->andReturn(5);
-        app()->instance(PostRepository::class, $postRepo);
-
         $controller = app(TopicController::class);
         app()->instance('request', request());
 

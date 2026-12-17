@@ -45,7 +45,7 @@ final class TopicModerationRepositoryTest extends TestCase
             'lastpostread' => 1,
         ]);
 
-        $this->repository->deleteTopic($topic->id, $forum->id, 1);
+        $this->repository->deleteTopic($topic->id);
 
         $this->assertDatabaseMissing('topics', ['id' => $topic->id]);
         $this->assertDatabaseMissing('posts', ['topicid' => $topic->id]);
@@ -57,8 +57,10 @@ final class TopicModerationRepositoryTest extends TestCase
         $oldForum = Forum::factory()->create(['topiccount' => 5, 'postcount' => 10]);
         $newForum = Forum::factory()->create(['topiccount' => 3, 'postcount' => 6]);
         $topic = Topic::factory()->create(['forumid' => $oldForum->id]);
+        Post::factory()->create(['topicid' => $topic->id]);
+        Post::factory()->create(['topicid' => $topic->id]);
 
-        $this->repository->moveTopic($topic->id, $newForum->id, 2, $oldForum->id);
+        $this->repository->moveTopic($topic->id, $newForum->id);
 
         $this->assertSame($newForum->id, Topic::query()->where('id', $topic->id)->value('forumid'));
         $this->assertSame(4, (int) Forum::query()->where('id', $oldForum->id)->value('topiccount'));
@@ -72,7 +74,7 @@ final class TopicModerationRepositoryTest extends TestCase
         $forum = Forum::factory()->create(['topiccount' => 0, 'postcount' => 0]);
         $topic = Topic::factory()->create(['forumid' => $forum->id]);
 
-        $this->repository->deleteTopic($topic->id, $forum->id, 3);
+        $this->repository->deleteTopic($topic->id);
 
         $this->assertSame(0, (int) Forum::query()->where('id', $forum->id)->value('topiccount'));
         $this->assertSame(0, (int) Forum::query()->where('id', $forum->id)->value('postcount'));
@@ -83,8 +85,10 @@ final class TopicModerationRepositoryTest extends TestCase
         $oldForum = Forum::factory()->create(['topiccount' => 0, 'postcount' => 0]);
         $newForum = Forum::factory()->create(['topiccount' => 0, 'postcount' => 0]);
         $topic = Topic::factory()->create(['forumid' => $oldForum->id]);
+        Post::factory()->create(['topicid' => $topic->id]);
+        Post::factory()->create(['topicid' => $topic->id]);
 
-        $this->repository->moveTopic($topic->id, $newForum->id, 2, $oldForum->id);
+        $this->repository->moveTopic($topic->id, $newForum->id);
 
         $this->assertSame(0, (int) Forum::query()->where('id', $oldForum->id)->value('topiccount'));
         $this->assertSame(0, (int) Forum::query()->where('id', $oldForum->id)->value('postcount'));
@@ -92,12 +96,45 @@ final class TopicModerationRepositoryTest extends TestCase
         $this->assertSame(2, (int) Forum::query()->where('id', $newForum->id)->value('postcount'));
     }
 
+    public function test_repeated_delete_topic_does_not_double_decrement_counters(): void
+    {
+        // Audit F2 regression: the second delete finds no topic and must
+        // leave counters alone — previously they dropped twice.
+        $forum = Forum::factory()->create(['topiccount' => 4, 'postcount' => 10]);
+        $topic = Topic::factory()->create(['forumid' => $forum->id]);
+        Post::factory()->create(['topicid' => $topic->id]);
+
+        $first = $this->repository->deleteTopic($topic->id);
+        $second = $this->repository->deleteTopic($topic->id);
+
+        $this->assertTrue($first);
+        $this->assertFalse($second);
+        $this->assertSame(3, (int) Forum::query()->where('id', $forum->id)->value('topiccount'));
+        $this->assertSame(9, (int) Forum::query()->where('id', $forum->id)->value('postcount'));
+    }
+
+    public function test_repeated_move_topic_does_not_double_increment_destination(): void
+    {
+        // Audit F2 regression: a repeated move is a no-op transition.
+        $oldForum = Forum::factory()->create(['topiccount' => 2, 'postcount' => 5]);
+        $newForum = Forum::factory()->create(['topiccount' => 1, 'postcount' => 1]);
+        $topic = Topic::factory()->create(['forumid' => $oldForum->id]);
+        Post::factory()->create(['topicid' => $topic->id]);
+
+        $this->repository->moveTopic($topic->id, $newForum->id);
+        $this->repository->moveTopic($topic->id, $newForum->id);
+
+        $this->assertSame(2, (int) Forum::query()->where('id', $newForum->id)->value('topiccount'));
+        $this->assertSame(2, (int) Forum::query()->where('id', $newForum->id)->value('postcount'));
+        $this->assertSame(1, (int) Forum::query()->where('id', $oldForum->id)->value('topiccount'));
+    }
+
     public function test_move_topic_returns_true_when_same_forum(): void
     {
         $forum = Forum::factory()->create();
         $topic = Topic::factory()->create(['forumid' => $forum->id]);
 
-        $result = $this->repository->moveTopic($topic->id, $forum->id, 0, $forum->id);
+        $result = $this->repository->moveTopic($topic->id, $forum->id);
 
         $this->assertTrue($result);
     }
