@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Enums\UserClass;
+use App\Models\User;
+use App\Support\Settings;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
+use Tests\Attributes\TestCategory;
+use Tests\TestCase;
+
+/**
+ * Audit3-2/№8 regression: <form> is not a valid child of <tbody> — the
+ * browser parser hoists it out of the table and the row checkboxes lose
+ * their form owner, so bulk actions submit nothing. The form must wrap
+ * the table instead.
+ */
+#[TestCategory(TestCategory::HTTP_FEATURE)]
+final class TableFormStructureTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Settings::resetCache();
+    }
+
+    protected function tearDown(): void
+    {
+        Settings::resetCache();
+        parent::tearDown();
+    }
+
+    /**
+     * A form tag between <tbody> and </tbody> is invalid HTML — the browser
+     * hoists it out, orphaning the controls it was meant to own.
+     */
+    private static function assertNoFormInsideTbody(string $html): void
+    {
+        preg_match_all('#<tbody[^>]*>(.*?)</tbody>#s', $html, $matches);
+        self::assertNotEmpty($matches[1], 'expected at least one tbody in the page');
+        foreach ($matches[1] as $tbodyHtml) {
+            self::assertStringNotContainsString('<form', $tbodyHtml);
+        }
+    }
+
+    public function test_reports_bulk_form_wraps_the_table(): void
+    {
+        /** @var User $staff */
+        $staff = User::factory()->create(['class' => UserClass::SYSOP->value]);
+        /** @var User $reporter */
+        $reporter = User::factory()->create();
+        DB::table('reports')->insert([
+            'addedby' => $reporter->id,
+            'added' => now(),
+            'reportid' => $reporter->id,
+            'type' => 0,
+
+            'reason' => 'test report',
+        ]);
+
+        $response = $this->withNexusCookie($staff)->get('/web/reports');
+
+        $response->assertOk();
+        $html = $response->getContent();
+        self::assertNoFormInsideTbody((string) $html);
+        // The checkbox must be preceded by the opening form tag of the bulk
+        // form, or it submits nothing.
+        $formPos = strpos((string) $html, 'action="/web/system/update"');
+        $checkboxPos = strpos((string) $html, 'name="delreport[]"');
+        self::assertNotFalse($checkboxPos, 'report checkbox missing');
+        self::assertNotFalse($formPos, 'bulk form missing');
+        self::assertLessThan($checkboxPos, $formPos, 'form must open before the checkbox');
+    }
+
+    public function test_invite_confirm_form_wraps_the_table(): void
+    {
+        /** @var User $inviter */
+        $inviter = User::factory()->create(['class' => UserClass::USER->value]);
+        User::factory()->create([
+            'invited_by' => $inviter->id,
+            'status' => 0,
+        ]);
+
+        $response = $this->withNexusCookie($inviter)->get('/web/invite');
+
+        $response->assertOk();
+        self::assertNoFormInsideTbody((string) $response->getContent());
+    }
+}
