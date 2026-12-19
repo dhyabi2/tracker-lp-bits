@@ -659,7 +659,14 @@
                 if (e.target === close) {
                     return;
                 }
-                window.location.href = n.url;
+                // Audit3-12: only relative paths and http(s) URLs — a future
+                // notification payload field must not become an open redirect
+                // or javascript: vector.
+                var u = String(n.url);
+                if (!/^\/(?!\/)/.test(u) && !/^https?:\/\//i.test(u)) {
+                    return;
+                }
+                window.location.href = u;
             });
         }
 
