@@ -253,7 +253,7 @@ final class OfferService
 
         // Audit2-4: same uniqueness guard as handleCreate — the edit path
         // used to allow duplicate offer names since nothing enforces them.
-        if ($this->offerRepository->offerNameExistsExcept($name, $id)) {
+        if ($this->offerRepository->offerNameExists($name, $id)) {
             $this->abort(__('offers.std_error'), __('offers.std_offer_exists'), false);
         }
 
