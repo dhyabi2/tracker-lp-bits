@@ -96,12 +96,14 @@ final class NotificationFeedTest extends TestCase
         ]);
     }
 
-    private function createComment(int $torrentId, int $userId): int
+    private function createComment(int $torrentId, int $userId, ?int $addedTs = null): int
     {
         return (int) DB::table('comments')->insertGetId([
             'user' => $userId,
             'torrent' => $torrentId,
-            'added' => now()->toDateTimeString(),
+            'added' => $addedTs !== null
+                ? date('Y-m-d H:i:s', $addedTs)
+                : now()->toDateTimeString(),
             'text' => 'comment body',
             'ori_text' => 'comment body',
             'offer' => 0,
@@ -275,6 +277,44 @@ final class NotificationFeedTest extends TestCase
         $this->assertSame('pm_'.$ids[0], $firstPageIds[0]);
         $this->assertContains('pm_'.$ids[19], $firstPageIds);
         $this->assertNotContains('pm_'.$ids[20], $firstPageIds);
+    }
+
+    public function test_since_clock_rollback_cannot_stall_cursor(): void
+    {
+        // Timestamps non-monotonic within a channel (clock rollback): pm1
+        // carries a later timestamp than the newer pm2. A global timestamp
+        // sort would page pm2 ahead of pm1 — the cursor could never advance
+        // over pm1 and pm2 would repeat every poll. The head-merge must
+        // deliver the channel in seq order regardless.
+        $owner = $this->createUser('rb_owner');
+        $sender = $this->createUser('rb_sender');
+        $torrentId = $this->createTorrent($owner);
+        $base = time() - 3600;
+
+        $pm1 = $this->createPm($owner, $sender, $base + 300);
+        $pm2 = $this->createPm($owner, $sender, $base + 100);
+        $commentIds = [];
+        for ($i = 0; $i < 19; $i++) {
+            $commentIds[] = $this->createComment($torrentId, $sender, $base + 110 + $i * 5);
+        }
+
+        $data = $this->feed->since($owner, $this->zeroCursors());
+        $firstPageIds = array_map(static fn (array $n): string => (string) $n['id'], $data['notifications']);
+
+        // pm1 must be in the first page (seq order wins over timestamps);
+        // pm2 must not overtake it.
+        $this->assertContains('pm_'.$pm1, $firstPageIds);
+        $this->assertNotContains('pm_'.$pm2, $firstPageIds);
+        $this->assertSame($pm1, $data['cursors']['pm']);
+
+        // Second poll delivers pm2 exactly once, and the cursor completes.
+        $second = $this->feed->since($owner, $data['cursors']);
+        $secondIds = array_map(static fn (array $n): string => (string) $n['id'], $second['notifications']);
+        $this->assertContains('pm_'.$pm2, $secondIds);
+        $this->assertSame($pm2, $second['cursors']['pm']);
+
+        $third = $this->feed->since($owner, $second['cursors']);
+        $this->assertSame([], $third['notifications']);
     }
 
     public function test_since_mixed_channels_stable_order(): void
