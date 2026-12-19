@@ -268,9 +268,12 @@ final class HtmlSanitizer
             return false;
         }
 
-        // Check for protocol-relative URLs (//evil.com)
-        if (str_starts_with($url, '//')) {
-            return true; // allowed — same scheme as page
+        // Audit2-7: protocol-relative URLs (//evil.com) inherit the page
+        // scheme but not the host — they are external references and must
+        // pass the same scheme/host scrutiny as any other URL, so they
+        // are rejected here rather than waved through.
+        if (str_starts_with($url, '//') || str_starts_with($url, '/\\')) {
+            return false;
         }
 
         // U+FFFD in a URL means the parser replaced a raw NUL or malformed

@@ -95,6 +95,13 @@ final class Url
      * Anchor a scheme-less relative URL to the site root (`pic/x.gif` →
      * `/pic/x.gif`). Absolute URLs, protocol-relative URLs, already-rooted
      * paths and bare `#fragment` references pass through unchanged —
+     * rootRelative is a path-anchoring helper, not a security boundary:
+     * covers/avatars/logos legitimately carry external URLs, and since
+     * full https:// passes through anyway, rejecting only '//' here would
+     * break configurations without any security benefit. The untrusted-
+     * content boundaries (BBCode::sanitizeUrl, HtmlSanitizer::isSafeUrl)
+     * reject protocol-relative references instead.
+     *
      * fragments must stay document-relative so `#top`/`#id…` links keep
      * working on nested pages now that <base href> is gone.
      */

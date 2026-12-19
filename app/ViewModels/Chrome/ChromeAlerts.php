@@ -100,6 +100,11 @@ final class ChromeAlerts
             $alerts[] = ['url' => '/web/faq#id29', 'text' => (string) (__('functions.text_banned_client_warning')), 'color' => 'black'];
         }
         foreach (MsgAlert::pendingAlerts() as $alert) {
+            // Audit2-8: MsgAlert texts are runtime plain strings (e.g. the
+            // announce purchase-failure notice) — unlike the translation
+            // and staff-authored texts above they carry no HTML intent, so
+            // they are rendered as plain text, not trusted HTML.
+            $alert['plainText'] = true;
             $alerts[] = $alert;
         }
 
@@ -194,7 +199,9 @@ final class ChromeAlerts
         return array_map(
             static fn (array $alert): array => [
                 'url' => (string) ($alert['url'] ?? ''),
-                'text' => SafeHtml::fromTrustedHtml((string) ($alert['text'] ?? '')),
+                'text' => ($alert['plainText'] ?? false)
+                    ? SafeHtml::fromPlainText((string) ($alert['text'] ?? ''))
+                    : SafeHtml::fromTrustedHtml((string) ($alert['text'] ?? '')),
                 'color' => self::alertColor((string) ($alert['color'] ?? '')),
             ],
             $alerts,

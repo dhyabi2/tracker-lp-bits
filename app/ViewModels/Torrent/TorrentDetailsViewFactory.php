@@ -220,7 +220,7 @@ final class TorrentDetailsViewFactory
                 spanClass: 'small approval',
                 spanId: 'approval',
                 dataTorrentId: $id,
-                iconHtml: view('components.torrents.icon-approval'),
+                iconHtml: SafeHtml::fromView('components.torrents.icon-approval'),
             );
             $approvalTitle = Locale::trans('torrent.approval.modal_title', [], null);
             AssetAppender::js(sprintf(<<<'JS'
