@@ -40,8 +40,6 @@ class Setting extends NexusModel
     /** @var array<int|string, mixed> */
     public static array $permissionMustHaveClass = ['defaultclass', 'staffmem'];
 
-    const ROLE_PERMISSION_CACHE_KEY_PREFIX = 'nexus_role_permissions_';
-
     const TORRENT_GLOBAL_STATE_CACHE_KEY = 'global_promotion_state';
 
     const USER_TOKEN_PERMISSION_ALLOWED_CACHE_KRY = 'user_token_permission_allowed';
