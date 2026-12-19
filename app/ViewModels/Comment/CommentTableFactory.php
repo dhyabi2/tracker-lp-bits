@@ -54,7 +54,7 @@ final class CommentTableFactory
         foreach ($rows as $row) {
             $userRow = $userInfoArr->get($row['user'], User::defaultUser())->toArray();
 
-            $avatar = ($this->actor->value('avatars', false)) ? \htmlspecialchars(trim((string) ($userRow['avatar'] ?? ''))) : '';
+            $avatar = ($this->actor->value('avatars', false)) ? trim((string) ($userRow['avatar'] ?? '')) : ''; // Audit3-7: no read-layer escaping — output layer escapes
             $avatar = Avatar::forUser((int) $row['user'], $avatar);
 
             $viewRows[] = new CommentRow(

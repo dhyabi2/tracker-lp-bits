@@ -131,7 +131,7 @@ class UserDetailPageService
 
         $usernameHtml = UserDisplay::username($user['id'], true, false);
         $invitedByHtml = $user['invited_by'] > 0 ? UserDisplay::username($user['invited_by']) : SafeHtml::fromPlainText('');
-        $avatarHtml = $user['avatar'] ? UserDisplay::avatarImageWithContext(htmlspecialchars(trim((string) $user['avatar']))) : '';
+        $avatarHtml = $user['avatar'] ? UserDisplay::avatarImageWithContext(trim((string) $user['avatar'])) : ''; // Audit3-7: no read-layer escaping — output layer escapes
 
         $joinWeeks = '';
         if ($user['added'] !== null && $user['added'] !== '0000-00-00 00:00:00' && $userModel instanceof User) {
