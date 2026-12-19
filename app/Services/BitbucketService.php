@@ -111,7 +111,10 @@ final class BitbucketService
         }
 
         $baseUrl = SiteConfig::current()->basic->baseUrl();
-        $url = str_replace(' ', '%20', htmlspecialchars(Url::absolute($baseUrl)."/{$bitbucket}/{$filename}"));
+        // Audit3-1: the URL is stored raw — escaping is the output layer's job
+        // (Blade {{ }} in every consumer). Pre-escaped values were escaped
+        // again on display, breaking avatars whose filename contains & < ".
+        $url = str_replace(' ', '%20', Url::absolute($baseUrl)."/{$bitbucket}/{$filename}");
         $public = $isPublic ? BitbucketPublic::YES->value : BitbucketPublic::NO->value;
 
         $this->bitbucketRepository->insert([

@@ -94,7 +94,9 @@ final readonly class PersonalSettingsDto
             && ! preg_match('/\.js/i', $avatar)
             && ! preg_match('/\.cgi/i', $avatar)
         ) {
-            return htmlspecialchars(trim($avatar));
+            // Audit3-1: stored raw — the regex above already excludes quotes and
+            // angle brackets, and Blade escapes at the output layer.
+            return trim($avatar);
         }
 
         // Non-empty but invalid — keep the current avatar rather than
