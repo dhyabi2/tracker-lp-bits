@@ -34,7 +34,7 @@
     @endforeach
     <br />
     <label><input type="radio" name="choice" value="255" wire:model.number="choice">{{ $polls->blankVoteLabel }}</label><br />
-    <p class="text-center"><button type="submit" class="nx-btn nx-btn--primary" value="{{ $polls->submitVoteLabel }}">{{ $polls->submitVoteLabel }}</button></p>
+    <p class="text-center"><button type="submit" class="nx-btn nx-btn--primary" value="{{ $polls->submitVoteLabel }}" wire:loading.attr="disabled" wire:target="vote">{{ $polls->submitVoteLabel }}</button> <i wire:loading wire:target="vote">{{ __('functions.text_loading') }}</i></p>
     </form>
 @endif
 </div>
