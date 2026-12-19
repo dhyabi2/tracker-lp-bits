@@ -293,7 +293,7 @@ class InfoController extends BasePageController
             $items[] = [
                 'id' => $id,
                 'name' => $name,
-                'url' => str_replace(' ', '%20', htmlspecialchars("/bitbucket/$name")),
+                'url' => str_replace(' ', '%20', "/bitbucket/$name"), // Audit3-9: output layer escapes
                 'date' => substr($added, 0, (int) strpos($added, ' ')),
                 'time' => substr($added, (int) strpos($added, ' ') + 1),
                 'width' => $dim['width'],
