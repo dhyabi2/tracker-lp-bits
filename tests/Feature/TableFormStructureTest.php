@@ -89,6 +89,26 @@ final class TableFormStructureTest extends TestCase
         $response = $this->withNexusCookie($inviter)->get('/web/invite');
 
         $response->assertOk();
-        self::assertNoFormInsideTbody((string) $response->getContent());
+        $html = (string) $response->getContent();
+        self::assertNoFormInsideTbody($html);
+        // Audit3-review regression: tinyint status is normalised to text —
+        // a pending invitee renders the confirm checkbox.
+        self::assertStringContainsString('name="conusr[]"', $html);
+    }
+
+    public function test_invite_confirmed_filter_does_not_return_pending(): void
+    {
+        /** @var User $inviter */
+        $inviter = User::factory()->create(['class' => UserClass::USER->value]);
+        User::factory()->create([
+            'invited_by' => $inviter->id,
+            'status' => 0,
+        ]);
+
+        $response = $this->withNexusCookie($inviter)->get('/web/invite?menu=invitee&status=confirmed');
+
+        $response->assertOk();
+        // The only invitee is pending — the confirmed filter must not match it.
+        self::assertStringNotContainsString('name="conusr[]"', (string) $response->getContent());
     }
 }

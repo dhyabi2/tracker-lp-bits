@@ -6,6 +6,7 @@ namespace Tests\Unit\DTOs;
 
 use App\DTOs\Usercp\PersonalSettingsDto;
 use Illuminate\Http\Request;
+use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
 /**
@@ -13,6 +14,7 @@ use Tests\TestCase;
  * the output layer. Pre-escaped values were entity-encoded once more by
  * Blade, breaking avatars whose filename contains '&'.
  */
+#[TestCategory(TestCategory::PURE_UNIT)]
 final class PersonalSettingsAvatarTest extends TestCase
 {
     public function test_avatar_url_with_ampersand_is_stored_raw(): void
