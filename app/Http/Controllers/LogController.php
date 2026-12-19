@@ -110,7 +110,7 @@ class LogController extends BasePageController
 
         $perpage = 50;
         $base = '?action=dailylog&'.($search !== '' && $canConfidential ? 'search='.rawurlencode($search).'&' : '').($q !== '' ? 'query='.rawurlencode($q).'&' : '');
-        [$pagertop, $pagerbottom, , $offset, , $pager] = Pagination::pager($perpage, $count, $base);
+        [$pagertop, $pagerbottom, , $offset, , , $pager] = Pagination::pager($perpage, $count, $base);
 
         $logRows = $this->logRepository->getSiteLog($filters, (int) $offset, $perpage);
 
@@ -326,7 +326,7 @@ class LogController extends BasePageController
         $count = $this->logRepository->countChronicle($q);
         $perpage = 50;
         $base = '?action=chronicle&'.($q !== '' ? 'query='.rawurlencode($q).'&' : '');
-        [$pagertop, $pagerbottom, , $offset, , $pager] = Pagination::pager($perpage, $count, $base);
+        [$pagertop, $pagerbottom, , $offset, , , $pager] = Pagination::pager($perpage, $count, $base);
 
         $chronicleRows = $this->logRepository->getChronicle($q, (int) $offset, $perpage);
 
@@ -361,7 +361,7 @@ class LogController extends BasePageController
 
         $perpage = 20;
         $base = '?action=news&'.($search !== '' ? 'search='.rawurlencode($search).'&' : '').($q !== '' ? 'query='.rawurlencode($q).'&' : '');
-        [$pagertop, $pagerbottom, , $offset, , $pager] = Pagination::pager($perpage, $count, $base);
+        [$pagertop, $pagerbottom, , $offset, , , $pager] = Pagination::pager($perpage, $count, $base);
 
         $newsRows = $this->logRepository->getNews($filters, (int) $offset, $perpage);
 

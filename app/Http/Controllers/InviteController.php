@@ -216,7 +216,7 @@ class InviteController extends BasePageController
         $pendingCount = 0;
 
         if ($number > 0) {
-            [$pagertop, $pagerbottom, , $offset, , $pager] = Pagination::pager($pageSize, $number, "?id=$id&menu=invitee&");
+            [$pagertop, $pagerbottom, , $offset, , , $pager] = Pagination::pager($pageSize, $number, "?id=$id&menu=invitee&");
             $inviteRows = $this->inviteRepository->getInvitees($id, $filters, (int) $offset, $pageSize);
         }
 
@@ -283,7 +283,7 @@ JS;
         $pager = [];
 
         if ($number > 0) {
-            [$pagertop, $pagerbottom, , $offset, , $pager] = Pagination::pager($pageSize, $number, "?id=$id&menu=$menuSelected&");
+            [$pagertop, $pagerbottom, , $offset, , , $pager] = Pagination::pager($pageSize, $number, "?id=$id&menu=$menuSelected&");
             $inviteRows = $this->inviteRepository->getInvites($id, $menuSelected, (int) $offset, $pageSize);
         }
 
