@@ -113,8 +113,8 @@ final class TableFormStructureTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        self::assertSame(1, (int) $pending->fresh()->status->value, 'own pending invitee confirmed');
-        self::assertSame(0, (int) $stranger->fresh()->status->value, 'foreign user untouched');
+        self::assertSame(1, (int) DB::table('users')->where('id', $pending->id)->value('status'), 'own pending invitee confirmed');
+        self::assertSame(0, (int) DB::table('users')->where('id', $stranger->id)->value('status'), 'foreign user untouched');
     }
 
     public function test_takeconfirm_rejects_non_owner(): void
@@ -133,7 +133,7 @@ final class TableFormStructureTest extends TestCase
             'conusr' => [$pending->id],
         ]);
 
-        self::assertSame(0, (int) $pending->fresh()->status->value, 'non-owner cannot confirm');
+        self::assertSame(0, (int) DB::table('users')->where('id', $pending->id)->value('status'), 'non-owner cannot confirm');
     }
 
     public function test_invite_confirmed_filter_does_not_return_pending(): void
