@@ -1,4 +1,4 @@
-<div class="flex items-start px-2.5 py-1.5">
+<div class="flex items-start px-2.5 py-1.5"><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
     <span class="whitespace-nowrap font-semibold text-nxm-text-dim">{{ __('offers.row_vote') }}</span>
     <span class="px-2.5">
         @if ($error !== '')

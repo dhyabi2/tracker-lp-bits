@@ -1,4 +1,4 @@
-<div>
+<div><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
     @if ($previewMode)
         <div class="nx-box">{{ \App\Support\Format::formatComment($body) }}<br /><br /></div>
     @endif

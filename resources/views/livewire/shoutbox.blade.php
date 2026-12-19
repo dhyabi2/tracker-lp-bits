@@ -1,4 +1,4 @@
-<section class="nx-idx-card">
+<section class="nx-idx-card"><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
 <h2>
     <button type="button" class="nx-link-btn" wire:click="toggle" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="kshoutbox"><i class="{{ $open ? 'minus' : 'plus' }}" role="img" aria-label="{{ __('functions.aria_show_hide') }}" title="{{ $showHideTitle }}"></i></button>
     {{ $cardTitle }} - <span class="small">{{ $autoRefreshLabel }}</span>

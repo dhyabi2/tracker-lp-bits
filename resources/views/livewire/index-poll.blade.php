@@ -1,4 +1,4 @@
-<section class="nx-idx-card">
+<section class="nx-idx-card"><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
 <h2>{{ $polls->title }}
     @if($polls->canManage)
         <span class="small"> - [<a class="altlink" href="/web/makepoll?returnto=main"><b>{{ $polls->newLabel }}</b></a>]

@@ -1,4 +1,4 @@
-<div>
+<div><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
     @if ($vm->disabledValue !== null)
         <input class="nx-postbtn" type="button" value="{{ $vm->disabledValue }}" disabled="disabled" />
     @else

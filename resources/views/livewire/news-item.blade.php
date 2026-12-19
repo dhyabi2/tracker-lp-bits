@@ -1,4 +1,4 @@
-<div class="contents">
+<div class="contents"><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
     <a href="#" wire:click.prevent="toggle">@if($leadingBreak)<br />@endif<i wire:loading>{{ __('functions.text_loading') }}</i><i class="{{ $open ? 'minus' : 'plus' }}" role="img" aria-label="{{ __('functions.aria_show_hide') }}" title="{{ $showHideTitle }}"></i>&nbsp;{{ date('Y.m.d', strtotime($added)) }} - <b>{{ $title }}</b></a>
     <div @if(!$open) class="nx-hidden" @endif> {{ \App\Support\Format::formatComment($body, 0) }} </div>
     @if($canManage)

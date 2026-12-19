@@ -1,5 +1,5 @@
 <tr>
-    <td class="whitespace-nowrap align-top px-2.5 py-1.5 text-right font-semibold text-nxm-text-dim">
+    <td class="whitespace-nowrap align-top px-2.5 py-1.5 text-right font-semibold text-nxm-text-dim"><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
         {{ __('details.row_peers') }}<br />
         <span @if ($open) class="nx-hidden" @endif><a href="#" wire:click.prevent="show" class="sublink">{{ __('details.text_see_full_list') }}</a></span>
         <span @if (! $open) class="nx-hidden" @endif><a href="#" wire:click.prevent="hide" class="sublink">{{ __('details.text_hide_list') }}</a></span>

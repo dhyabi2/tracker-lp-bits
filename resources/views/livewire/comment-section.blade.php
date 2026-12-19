@@ -1,4 +1,4 @@
-<div>
+<div><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
     @if ($vm->rows !== [])
         @include('comments.table', ['vm' => $vm])
     @else
