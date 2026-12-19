@@ -4,8 +4,10 @@
 
 @section('content')
 <x-page :title="__('reports.text_reports')" width="list">
+<form method="post" action="/web/system/update">@csrf
 <x-data-table :caption="__('reports.text_reports')" captionHidden class="mx-auto">
-<form method=post action="/web/system/update">@csrf
+<x-slot:head>
+<thead>
 <tr>
     <th class="bg-nxm-surface-alt font-semibold" scope="col"><span class="nx-nobr">{{ __('reports.col_added')}}</span></th>
     <th class="bg-nxm-surface-alt font-semibold" scope="col">{{ __('reports.col_reporter')}}</th>
@@ -15,6 +17,8 @@
     <th class="bg-nxm-surface-alt font-semibold" scope="col"><span class="nx-nobr">{{ __('reports.col_dealt_with')}}</span></th>
     <th class="bg-nxm-surface-alt font-semibold" scope="col"><span class="nx-nobr">{{ __('reports.col_action')}}</span></th>
 </tr>
+</thead>
+</x-slot:head>
 @foreach ($vm->rows as $row)
     <tr>
         <td class="align-top px-2.5 py-1.5"><span class="nx-nobr">{{ $row['added_formatted'] }}</span></td>
@@ -32,8 +36,8 @@
         <button type="submit" name="delete" class="nx-btn nx-btn--danger" value="{{ __('reports.submit_delete')}}" data-confirm="{{ __('reports.confirm_delete_reports') }}"  data-submit-once>{{ __('reports.submit_delete')}}</button>
     </th>
 </tr>
-</form>
 </x-data-table>
+</form>
 <x-pagination :page="$vm->pager['page']" :pages="$vm->pager['pages']" :href="$vm->pager['href']" :prev-label="$vm->pager['prevLabel']" :next-label="$vm->pager['nextLabel']" :zero-based="$vm->pager['zeroBased']" label="Pagination bottom" />
 </x-page>
 @endsection

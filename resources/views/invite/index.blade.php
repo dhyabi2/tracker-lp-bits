@@ -52,8 +52,10 @@
         @if (! $vm->inviteeCount)
             <x-empty-state :title="__('invite.text_no_invites')" />
         @else
-        <x-data-table :caption="__('invite.text_invite_status')" captionHidden>
         <form method="post" action="/takeconfirm?id={{ (string) $vm->id }}">@csrf
+        <x-data-table :caption="__('invite.text_invite_status')" captionHidden>
+        <x-slot:head>
+        <thead>
             <tr>
             <th class="bg-nxm-surface-alt font-semibold" scope="col"><b>{{ __('invite.text_username')}}</b></th>
             <th class="bg-nxm-surface-alt font-semibold" scope="col"><b>{{ __('invite.text_email')}}</b></th>
@@ -74,6 +76,8 @@
                 <th class="bg-nxm-surface-alt font-semibold" scope="col"><b>{{ __('invite.text_confirm')}}</b></th>
             @endif
             </tr>
+        </thead>
+        </x-slot:head>
             @foreach ($vm->inviteeRows as $arr)
                 <tr class="align-top px-2.5 py-1.5">
                     <td class="align-top px-2.5 py-1.5">{{ $arr['usernameHtml'] ?? '' }}</td>
@@ -101,13 +105,11 @@
                 </tr>
             @endforeach
 
-            @if ($vm->canConfirm)
-                @if ($vm->pendingCount)
-                    <tr><td colspan="{{ $vm->inviteeColSpan }}" class="text-right"><button type="submit" class="nx-btn nx-btn--primary" value='{{ __('invite.submit_confirm_users')}}' data-submit-once>{{ __('invite.submit_invite')}}</button></td></tr>
-                @endif
-                </form>
+            @if ($vm->canConfirm && $vm->pendingCount)
+                <tr><td colspan="{{ $vm->inviteeColSpan }}" class="text-right"><button type="submit" class="nx-btn nx-btn--primary" value='{{ __('invite.submit_confirm_users')}}' data-submit-once>{{ __('invite.submit_invite')}}</button></td></tr>
             @endif
         </x-data-table>
+        </form>
         @endif
         @if ($vm->inviteePager !== [])
 <x-pagination :page="$vm->inviteePager['page']" :pages="$vm->inviteePager['pages']" :href="$vm->inviteePager['href']" :prev-label="$vm->inviteePager['prevLabel']" :next-label="$vm->inviteePager['nextLabel']" :zero-based="$vm->inviteePager['zeroBased']" label="Pagination top" />
