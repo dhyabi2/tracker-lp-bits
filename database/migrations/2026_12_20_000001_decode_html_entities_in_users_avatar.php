@@ -23,8 +23,16 @@ return new class extends Migration
             ->orderBy('id')
             ->chunk(500, function ($users): void {
                 foreach ($users as $user) {
-                    $decoded = html_entity_decode((string) $user->avatar, ENT_QUOTES | ENT_HTML401, 'UTF-8');
-                    if ($decoded !== (string) $user->avatar) {
+                    $avatar = (string) $user->avatar;
+                    // A bare & (not starting one of the five entities
+                    // htmlspecialchars produces) means the value was stored
+                    // raw — e.g. via staff edit, which never escaped — and
+                    // decoding it would corrupt a working URL.
+                    if (preg_match('/&(?!amp;|lt;|gt;|quot;|#039;)/', $avatar)) {
+                        continue;
+                    }
+                    $decoded = html_entity_decode($avatar, ENT_QUOTES | ENT_HTML401, 'UTF-8');
+                    if ($decoded !== $avatar) {
                         DB::table('users')->where('id', $user->id)->update(['avatar' => $decoded]);
                     }
                 }
