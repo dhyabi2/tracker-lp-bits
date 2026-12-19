@@ -93,21 +93,20 @@ final class Url
 
     /**
      * Anchor a scheme-less relative URL to the site root (`pic/x.gif` →
-     * `/pic/x.gif`). Absolute URLs, already-rooted
+     * `/pic/x.gif`). Absolute URLs, protocol-relative URLs, already-rooted
      * paths and bare `#fragment` references pass through unchanged —
+     * rootRelative is a path-anchoring helper, not a security boundary:
+     * covers/avatars/logos legitimately carry external URLs, and since
+     * full https:// passes through anyway, rejecting only '//' here would
+     * break configurations without any security benefit. The untrusted-
+     * content boundaries (BBCode::sanitizeUrl, HtmlSanitizer::isSafeUrl)
+     * reject protocol-relative references instead.
+     *
      * fragments must stay document-relative so `#top`/`#id…` links keep
      * working on nested pages now that <base href> is gone.
      */
     public static function rootRelative(string $url): string
     {
-        // Audit2-7: a protocol-relative "//host" (or backslash variant)
-        // inherits the page scheme but points at an external host — never
-        // a legitimate root-relative reference. Anchoring it turns it
-        // into a harmless same-host path instead of an external link.
-        if (str_starts_with($url, '//') || str_starts_with($url, '/\\') || str_starts_with($url, '\\\\')) {
-            return '/'.ltrim($url, '/\\');
-        }
-
         if ($url === '' || str_starts_with($url, '/') || str_starts_with($url, '#')) {
             return $url;
         }

@@ -110,11 +110,7 @@ class UrlNormalizeTest extends TestCase
             'nested path' => ['styles/Classic/theme.css', '/styles/Classic/theme.css'],
             'query-only gets anchored' => ['?id=5', '/?id=5'],
             'already rooted' => ['/pic/x.gif', '/pic/x.gif'],
-            // Audit2-7: protocol-relative and backslash variants are
-            // anchored into harmless same-host paths, never passed through
-            // as external references.
-            'protocol-relative' => ['//cdn.example.com/x.js', '/cdn.example.com/x.js'],
-            'backslash protocol-relative' => ['/\\cdn.example.com/x.js', '/cdn.example.com/x.js'],
+            'protocol-relative' => ['//cdn.example.com/x.js', '//cdn.example.com/x.js'],
             'http scheme' => ['https://example.com/x', 'https://example.com/x'],
             'data uri' => ['data:image/png;base64,AA==', 'data:image/png;base64,AA=='],
             'fragment stays document-relative' => ['#top', '#top'],
