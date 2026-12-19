@@ -46,6 +46,19 @@ final class BonusConsumptionRepositoryTest extends TestCase
         $this->assertSame(150.0, (float) $log->new_total_value);
     }
 
+    public function test_consume_user_bonus_rejects_sub_tenth_price(): void
+    {
+        // The ledger column is decimal(20,1): a 0.05 price can never be
+        // charged exactly — it must fail explicitly, not in a cryptic
+        // optimistic-concurrency rollback.
+        $user = User::factory()->create(['seedbonus' => 100.5]);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('precision');
+
+        $this->repository->consumeUserBonus($user, 0.05, BusinessType::BUY_ATTENDANCE_CARD->value, 'sub-tenth');
+    }
+
     public function test_consume_user_bonus_preserves_fractional_remainder(): void
     {
         // Audit2-2 regression: bcsub without scale truncated 100.5 - 0.3

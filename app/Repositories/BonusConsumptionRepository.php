@@ -37,6 +37,14 @@ class BonusConsumptionRepository extends BaseRepository
         if (isset($userUpdates['seedbonus']) || isset($userUpdates['bonuscomment']) || isset($userUpdates['modcomment'])) {
             throw new \InvalidArgumentException('Not support update seedbonus or bonuscomment or modcomment');
         }
+        // Audit2-review: the seedbonus ledger column is decimal(20,1) —
+        // a price with sub-tenth precision can never be charged exactly:
+        // the UPDATE rounds back, the optimistic-concurrency check fails
+        // and the purchase dies in a cryptic rollback. Reject such amounts
+        // explicitly instead; prices must be configured in tenths.
+        if ($requireBonus > 0 && abs(round($requireBonus, 1) - $requireBonus) > 1e-9) {
+            throw new \InvalidArgumentException("Bonus amount $requireBonus exceeds the ledger precision of one decimal place — configure prices in tenths.");
+        }
         if ($requireBonus <= 0) {
             if ($userUpdates === []) {
                 return;
