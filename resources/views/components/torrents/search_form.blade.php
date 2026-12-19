@@ -6,7 +6,7 @@
 	@endif
 	<div class="nxm-searchline">
 		<label for="searchinput">{{ __('torrents.text_search')}}</label>
-		<input id="searchinput" name="search" type="text" value="{{ $searchstr_ori }}" autocomplete="off" />
+		<input id="searchinput" name="search" type="text" value="{{ $searchstr_ori }}" autocomplete="off" data-no-results-text="{{ __('torrents.std_nothing_found') }}" />
 		<script src="{{ \App\Support\AssetAppender::versionedSrc('js/meili_autocomplete.js') }}" type="text/javascript"></script>
 		<select name="search_area" aria-label="{{ __('torrents.label_search_area') }}">
 			<option value="0">{{ __('torrents.select_title')}}</option>

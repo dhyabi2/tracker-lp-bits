@@ -137,12 +137,22 @@ function meiliAutoRender(torrents)
 {
     meiliAutoResults = torrents;
     meiliAutoSelected = -1;
+    meiliAutoList.innerHTML = '';
     if (!torrents.length) {
-        meiliAutoClose();
+        // Audit3-14: an empty result must be distinguishable from "the
+        // suggester is silent" — show a disabled nothing-found row instead
+        // of closing the listbox without explanation.
+        meiliAutoContainer.style.display = 'block';
+        meiliAutoInput.setAttribute('aria-expanded', 'true');
+        var empty = document.createElement('div');
+        empty.className = 'nx-autocomplete-item nx-autocomplete-item--empty';
+        empty.setAttribute('role', 'option');
+        empty.setAttribute('aria-disabled', 'true');
+        empty.innerText = meiliAutoInput.getAttribute('data-no-results-text') || 'Nothing found';
+        meiliAutoList.appendChild(empty);
         return;
     }
 
-    meiliAutoList.innerHTML = '';
     for (var i = 0; i < torrents.length; i++) {
         var item = document.createElement('div');
         item.className = 'nx-autocomplete-item';
