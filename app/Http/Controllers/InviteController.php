@@ -11,6 +11,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\InviteValid;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserClass as UserClassEnum;
+use App\Enums\UserStatus;
 use App\Http\Requests\InviteActionRequest;
 use App\Models\Invite;
 use App\Models\Setting;
@@ -228,6 +229,9 @@ class InviteController extends BasePageController
         UserDisplay::preload(array_values(array_map(fn ($r) => (int) ($r['id'] ?? 0), $inviteRows)));
         foreach ($inviteRows as &$row) {
             $row['usernameHtml'] = UserDisplay::username((int) $row['id']);
+            // Audit3-review: the column is tinyint since the enum conversion,
+            // while the template compares against the legacy text values.
+            $row['status'] = UserStatus::tryFrom((int) ($row['status'] ?? 0))?->stringValue() ?? 'pending';
             if ((float) $row['downloaded'] > 0) {
                 $ratio = number_format($row['uploaded'] / $row['downloaded'], 3);
                 $row['ratioText'] = $ratio;
