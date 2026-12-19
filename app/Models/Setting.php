@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Traits\NexusActivityLogTrait;
+use App\Support\RedisGuard;
 use App\Support\RequestValues;
 use App\Support\Settings;
 use Illuminate\Support\Arr;
@@ -38,7 +39,6 @@ class Setting extends NexusModel
 
     /** @var array<int|string, mixed> */
     public static array $permissionMustHaveClass = ['defaultclass', 'staffmem'];
-
 
     const ROLE_PERMISSION_CACHE_KEY_PREFIX = 'nexus_role_permissions_';
 
@@ -111,7 +111,7 @@ class Setting extends NexusModel
     {
         // Audit2-13: same RedisGuard fail-soft as every other Redis touch —
         // a stopped Redis must not throw out of a settings save.
-        \App\Support\RedisGuard::attempt(static function () use ($allowed): void {
+        RedisGuard::attempt(static function () use ($allowed): void {
             $redis = Redis::connection()->client();
             $key = self::USER_TOKEN_PERMISSION_ALLOWED_CACHE_KRY;
             $redis->unlink($key);
