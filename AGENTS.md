@@ -20,10 +20,14 @@ PHP 8.4+, MySQL, Redis, MeiliSearch. Docker Compose stack for local development.
   `Dockerfile.prod`. Utilities only — no preflight, legacy markup is
   unaffected. Semantic tokens map via `@theme inline` in
   `resources/css/nxt.css` (`border-nxm-border`, `bg-nxm-surface`, …)
-- **Interactivity:** Livewire 4 components on public pages (`wire:*`
-  directives do not eval). Plain Alpine `x-data` needs `unsafe-eval`,
-  which the strict public CSP does not allow — do not add `x-data` to
-  legacy-chrome pages; Filament routes already run the relaxed policy
+- **Interactivity:** Livewire 4 components on public pages. Plain Alpine
+  `x-data` is not used anywhere in the codebase (the `x-data` grep matches
+  are the `x-data-table` component prefix). Interactivity is implemented
+  by Livewire (server state) and by vanilla `data-*` hooks in
+  `public/js/*` (client state). Note: the legacy CSP **does** allow
+  `unsafe-eval` because Livewire evaluates `wire:*` expressions through
+  `new Function()`; an earlier note here claimed the opposite. Do not add
+  Alpine — it would be a third interaction model with no user.
 
 ## Key directories
 
@@ -1167,8 +1171,9 @@ by final repository classes or static methods — see W2-01/W2-02).
   - *Vanilla JS* (`public/js/*`) — capabilities Livewire cannot host:
     `EventSource`/SSE streams, WebAuthn/passkey crypto, upload progress,
     autocomplete debouncing, editor enhancements. Files only — inline
-    handlers and Alpine `x-data` stay banned on legacy-chrome pages by
-    the strict public CSP.
+    handlers stay banned on legacy-chrome pages (0 currently; the
+    `LegacyViewSurfaceTest` ratchet keeps it there). Alpine `x-data`
+    is banned by convention, not by CSP.
 - **Consequences:** Three mental models remain, but each has an explicit
   owner layer; new features pick one mechanism by capability instead of
   adding a fourth. A `wire:*` → `/ajax` → vanilla migration path exists
