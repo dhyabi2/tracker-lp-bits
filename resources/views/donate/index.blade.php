@@ -43,7 +43,7 @@
                             <input type="hidden" name="return" value="{{ $vm->baseUrl }}/web/donate?do=thanks">
                             <input type="hidden" name="cancel_return" value="{{ $vm->baseUrl }}/web/donate">
                             <p class="text-center">
-                                <input type="image" src="/pic/paypalbutton.gif" name="I1" alt="Make payments with PayPal">
+                                <button type="submit" class="nx-btn nx-btn--primary" aria-label="Make payments with PayPal"><img src="/pic/paypalbutton.gif" alt="" /></button>
                                 <br /><br />
                             </p>
                         </form>
