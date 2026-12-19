@@ -56,7 +56,7 @@ class InviteController extends BasePageController
     {
         $id = (int) $request->input('id', $request->query('id', 0));
         $currentUserId = (int) $this->actor->id;
-// Matches the view-side canConfirm gate: the inviter confirms their own
+        // Matches the view-side canConfirm gate: the inviter confirms their own
         // invitees, anyone else's requires sysop or above — same ceiling the
         // Filament staff confirmation action applies.
         $isStaff = $this->actor->class->value >= UserClassEnum::SYSOP->value;
