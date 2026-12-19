@@ -15,6 +15,7 @@ use App\Repositories\PostLookupRepository;
 use App\Repositories\TopicModerationRepository;
 use App\Repositories\TopicRepository;
 use App\Services\ForumCollaborators;
+use App\Services\ForumCounters;
 use App\Services\ForumModerationService;
 use App\Support\Cache\NexusCache;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -125,6 +126,7 @@ final class ForumModerationCacheInvalidationTest extends TestCase
             $topicPolicy,
             $this->deleteAllowingPostPolicy(),
             $topicModeration,
+            new ForumCounters($cache),
         );
 
         $todayDate = date('Y-m-d');

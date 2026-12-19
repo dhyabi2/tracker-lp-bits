@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\Decimal;
+
 /**
  * Pure per-hour seed-bonus math drained out of `calculate_seed_bonus()`:
  * given already fetched torrent rows and resolved settings it reproduces
@@ -69,7 +71,7 @@ final class BonusCalculator
                 $ip_arr[$torrent['ip']] = $torrent['ip'];
             }
             $torrentSize = (string) ($torrent['size'] ?? 0);
-            $size = bcadd($size, is_numeric($torrentSize) ? $torrentSize : '0');
+            $size = Decimal::add($size, is_numeric($torrentSize) ? $torrentSize : '0');
             $weeks_alive = ($timenow - strtotime((string) $torrent['added'])) / $sectoweek;
             $gb_size_raw = (float) ($torrent['size'] ?? 0) / 1073741824;
             $gb_size = $gb_size_raw;
@@ -84,7 +86,7 @@ final class BonusCalculator
             if ($officialTag && isset($tagGrouped[$torrent['id']][$officialTag])) {
                 $officialAIncrease = $temp;
                 $official_torrent_peer_count++;
-                $official_size = bcadd($official_size, is_numeric($torrentSize) ? $torrentSize : '0');
+                $official_size = Decimal::add($official_size, is_numeric($torrentSize) ? $torrentSize : '0');
             }
             $official_a += $officialAIncrease;
 

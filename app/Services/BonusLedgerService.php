@@ -181,7 +181,7 @@ final class BonusLedgerService implements BonusLedgerServiceInterface
             // truncated to integer, produced a no-op UPDATE and tripped
             // the affected-rows check below. The decimal(20,1) target
             // columns round the result identically on write.
-            $newUserBonus = bcadd(Decimal::of($oldUserBonus), $delta, 10);
+            $newUserBonus = Decimal::add(Decimal::of($oldUserBonus), $delta);
             $affectedRows = DB::table('users')
                 ->where('id', $userId)
                 ->where('seedbonus', $oldUserBonus)

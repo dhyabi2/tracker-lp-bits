@@ -66,8 +66,8 @@ final class TorrentOps
             $queriesDownloaded = (string) $queries['downloaded'];
             /** @var numeric-string $peerDownloaded */
             $peerDownloaded = (string) $peer['downloaded'];
-            $realUploaded = max((int) \bcsub($queriesUploaded, $peerUploaded), 0);
-            $realDownloaded = max((int) \bcsub($queriesDownloaded, $peerDownloaded), 0);
+            $realUploaded = max((int) Decimal::sub($queriesUploaded, $peerUploaded), 0);
+            $realDownloaded = max((int) Decimal::sub($queriesDownloaded, $peerDownloaded), 0);
             $log .= ", [PEER_EXISTS], realUploaded: $realUploaded, realDownloaded: $realDownloaded, [SP_STATE]";
 
             $spStateGlobal = Promotion::globalSpecialState();

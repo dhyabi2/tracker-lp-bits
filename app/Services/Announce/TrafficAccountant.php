@@ -9,6 +9,7 @@ use App\Repositories\AnnounceTorrentRepository;
 use App\Repositories\AnnounceUserRepository;
 use App\Repositories\PeerRepository;
 use App\Repositories\SnatchRepository;
+use App\Support\Decimal;
 use App\Support\TorrentOps;
 
 final class TrafficAccountant
@@ -60,8 +61,8 @@ final class TrafficAccountant
         /** @var numeric-string $selfDownloaded */
         $selfDownloaded = (string) $rawSelfDownloaded;
 
-        $upthis = max(0, (int) \bcsub($uploaded, $selfUploaded));
-        $downthis = max(0, (int) \bcsub($downloaded, $selfDownloaded));
+        $upthis = max(0, (int) Decimal::sub($uploaded, $selfUploaded));
+        $downthis = max(0, (int) Decimal::sub($downloaded, $selfDownloaded));
 
         $leechTimeNoSeederIncrement = 0;
         if ((int) $torrent['seeders'] <= 0 && $seeder === 0 && $snatchTimeIncrement > 0) {

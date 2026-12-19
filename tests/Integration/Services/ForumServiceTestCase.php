@@ -17,6 +17,7 @@ use App\Repositories\PostLookupRepository;
 use App\Repositories\PostRepository;
 use App\Repositories\TopicRepository;
 use App\Services\ForumCollaborators;
+use App\Services\ForumCounters;
 use App\Services\ForumPostingService;
 use App\Services\ForumService;
 use App\Support\Cache\NexusCache;
@@ -186,6 +187,7 @@ abstract class ForumServiceTestCase extends TestCase
             $this->app->make(TopicPolicy::class),
             $this->app->make(PostPolicy::class),
             $this->app->make(MessageRepository::class),
+            $this->app->make(ForumCounters::class),
         );
     }
 

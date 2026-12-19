@@ -37,6 +37,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
         private readonly TopicPolicy $topicPolicy,
         private readonly PostPolicy $postPolicy,
         private readonly MessageRepository $messageRepository,
+        private readonly ForumCounters $forumCounters,
     ) {}
 
     /**
@@ -297,18 +298,12 @@ final class ForumPostingService implements ForumPostingServiceInterface
             }
         }
 
-        $todayDate = date('Y-m-d');
-        $this->cacheDelete('forum_'.$forumid.'_post_'.$todayDate.'_count');
-        $this->cacheDelete('today_'.$todayDate.'_posts_count');
-        $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');
-        $this->cacheDelete('topic_'.$topicid.'_post_count');
-        $this->cacheDelete('user_'.$userid.'_post_count');
-        // Audit K7: the two global totals otherwise drift for up to a day
-        // (96400/96500 s TTLs) after every post or topic.
-        $this->cacheDelete('total_posts_count');
-        if ($type === 'new') {
-            $this->cacheDelete('total_topics_count');
-        }
+        // ADR 0037: one point knows every forum counter key — a new write
+        // path cannot forget one. Drops the whole family unconditionally;
+        // the keys are TTL-bounded recomputed counters, so the occasional
+        // extra recompute is the price of structural completeness.
+        // (Audit K7: the totals otherwise drifted for up to a day.)
+        $this->forumCounters->invalidate($forumid, $topicid, $userid);
 
         $headerstr = '/forums?action=viewtopic&topicid='.$topicid;
 
