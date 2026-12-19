@@ -37,6 +37,14 @@ class BonusConsumptionRepository extends BaseRepository
         if (isset($userUpdates['seedbonus']) || isset($userUpdates['bonuscomment']) || isset($userUpdates['modcomment'])) {
             throw new \InvalidArgumentException('Not support update seedbonus or bonuscomment or modcomment');
         }
+        // Audit2-review: the seedbonus ledger column is decimal(20,1) —
+        // a price with sub-tenth precision can never be charged exactly:
+        // the UPDATE rounds back, the optimistic-concurrency check fails
+        // and the purchase dies in a cryptic rollback. Reject such amounts
+        // explicitly instead; prices must be configured in tenths.
+        if ($requireBonus > 0 && abs(round($requireBonus, 1) - $requireBonus) > 1e-9) {
+            throw new \InvalidArgumentException("Bonus amount $requireBonus exceeds the ledger precision of one decimal place — configure prices in tenths.");
+        }
         if ($requireBonus <= 0) {
             if ($userUpdates === []) {
                 return;
@@ -73,7 +81,10 @@ class BonusConsumptionRepository extends BaseRepository
                 throw new \LogicException('User bonus not enough.');
             }
 
-            $newUserBonus = bcsub(Decimal::of($oldUserBonus), Decimal::of($requireBonus));
+            // Audit2-2: scale 10, same as the credit path — with the
+            // default bcmath.scale=0 the subtraction truncated to integer,
+            // so a 0.3 purchase on a 100.5 balance charged 0.5 less.
+            $newUserBonus = bcsub(Decimal::of($oldUserBonus), Decimal::of($requireBonus), 10);
             $log = "user: {$userId}, requireBonus: $requireBonus, oldUserBonus: $oldUserBonus, newUserBonus: $newUserBonus, logBusinessType: $logBusinessType, logComment: $logComment";
             Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
             $userUpdates['seedbonus'] = $newUserBonus;

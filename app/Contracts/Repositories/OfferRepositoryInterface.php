@@ -19,7 +19,7 @@ interface OfferRepositoryInterface
 
     public function findOfferWithVotes(int $id): ?Offer;
 
-    public function offerNameExists(string $name): bool;
+    public function offerNameExists(string $name, int $excludeId = 0): bool;
 
     /**
      * @param  array<string, mixed>  $data

@@ -96,12 +96,14 @@ final class NotificationFeedTest extends TestCase
         ]);
     }
 
-    private function createComment(int $torrentId, int $userId): int
+    private function createComment(int $torrentId, int $userId, ?int $addedTs = null): int
     {
         return (int) DB::table('comments')->insertGetId([
             'user' => $userId,
             'torrent' => $torrentId,
-            'added' => now()->toDateTimeString(),
+            'added' => $addedTs !== null
+                ? date('Y-m-d H:i:s', $addedTs)
+                : now()->toDateTimeString(),
             'text' => 'comment body',
             'ori_text' => 'comment body',
             'offer' => 0,
@@ -214,6 +216,105 @@ final class NotificationFeedTest extends TestCase
         $this->assertCount(5, $data2['notifications']);
         $this->assertSame($ids[24], $data2['cursors']['pm']);
         $this->assertFalse($data2['has_more']);
+    }
+
+    public function test_since_cross_channel_congestion_delivers_everything_exactly_once(): void
+    {
+        // Audit2-1 regression: 25 PMs and 25 comments with strictly
+        // interleaving timestamps. The newest-first page composition used
+        // to deliver a per-channel suffix — the cursor advance broke on
+        // the first element, froze at 0, the oldest comments never
+        // surfaced and the newest repeated on every poll.
+        $owner = $this->createUser('cng_owner');
+        $sender = $this->createUser('cng_sender');
+        $torrentId = $this->createTorrent($owner);
+        $baseTs = time() - 7200;
+
+        $pmIds = [];
+        $commentIds = [];
+        for ($i = 0; $i < 25; $i++) {
+            $pmIds[] = $this->createPm($owner, $sender, $baseTs + $i * 2);
+            $commentIds[] = (int) DB::table('comments')->insertGetId([
+                'user' => $sender,
+                'torrent' => $torrentId,
+                'added' => date('Y-m-d H:i:s', $baseTs + $i * 2 + 1),
+                'text' => 'c', 'ori_text' => 'c', 'offer' => 0, 'request' => 0, 'anonymous' => 0,
+            ]);
+        }
+
+        [$delivered, $cursors] = $this->drainSince($owner);
+
+        $expected = array_merge(
+            array_map(static fn (int $id): string => 'pm_'.$id, $pmIds),
+            array_map(static fn (int $id): string => 'comment_'.$id, $commentIds),
+        );
+        sort($expected);
+        $actual = $delivered;
+        sort($actual);
+
+        // Every item arrives exactly once — no skips, no redelivery loop.
+        $this->assertSame($expected, $actual);
+        $this->assertSame(max($pmIds), $cursors['pm']);
+        $this->assertSame(max($commentIds), $cursors['comment']);
+    }
+
+    public function test_since_oldest_backlog_arrives_before_newer_items(): void
+    {
+        // The delivery order is catch-up order: the oldest undelivered
+        // items head the first page so nothing can starve behind a busy
+        // channel.
+        $owner = $this->createUser('old_owner');
+        $sender = $this->createUser('old_sender');
+
+        $ids = [];
+        for ($i = 0; $i < 25; $i++) {
+            $ids[] = $this->createPm($owner, $sender);
+        }
+
+        $data = $this->feed->since($owner, $this->zeroCursors());
+        $firstPageIds = array_map(static fn (array $n): string => (string) $n['id'], $data['notifications']);
+
+        $this->assertSame('pm_'.$ids[0], $firstPageIds[0]);
+        $this->assertContains('pm_'.$ids[19], $firstPageIds);
+        $this->assertNotContains('pm_'.$ids[20], $firstPageIds);
+    }
+
+    public function test_since_clock_rollback_cannot_stall_cursor(): void
+    {
+        // Timestamps non-monotonic within a channel (clock rollback): pm1
+        // carries a later timestamp than the newer pm2. A global timestamp
+        // sort would page pm2 ahead of pm1 — the cursor could never advance
+        // over pm1 and pm2 would repeat every poll. The head-merge must
+        // deliver the channel in seq order regardless.
+        $owner = $this->createUser('rb_owner');
+        $sender = $this->createUser('rb_sender');
+        $torrentId = $this->createTorrent($owner);
+        $base = time() - 3600;
+
+        $pm1 = $this->createPm($owner, $sender, $base + 300);
+        $pm2 = $this->createPm($owner, $sender, $base + 100);
+        $commentIds = [];
+        for ($i = 0; $i < 19; $i++) {
+            $commentIds[] = $this->createComment($torrentId, $sender, $base + 110 + $i * 5);
+        }
+
+        $data = $this->feed->since($owner, $this->zeroCursors());
+        $firstPageIds = array_map(static fn (array $n): string => (string) $n['id'], $data['notifications']);
+
+        // pm1 must be in the first page (seq order wins over timestamps);
+        // pm2 must not overtake it.
+        $this->assertContains('pm_'.$pm1, $firstPageIds);
+        $this->assertNotContains('pm_'.$pm2, $firstPageIds);
+        $this->assertSame($pm1, $data['cursors']['pm']);
+
+        // Second poll delivers pm2 exactly once, and the cursor completes.
+        $second = $this->feed->since($owner, $data['cursors']);
+        $secondIds = array_map(static fn (array $n): string => (string) $n['id'], $second['notifications']);
+        $this->assertContains('pm_'.$pm2, $secondIds);
+        $this->assertSame($pm2, $second['cursors']['pm']);
+
+        $third = $this->feed->since($owner, $second['cursors']);
+        $this->assertSame([], $third['notifications']);
     }
 
     public function test_since_mixed_channels_stable_order(): void

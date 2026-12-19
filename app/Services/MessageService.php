@@ -103,7 +103,10 @@ class MessageService
 
         if (! Permission::can(PermissionEnum::STAFF_MEMBER, $sender)) {
             $lastPmTs = $sender->last_pm?->getTimestamp();
-            if ($lastPmTs !== null && $lastPmTs > (time() - 10)) {
+            // Audit2-5: the block window must match the countdown the user
+            // is shown — a 10 s window with a 60 s countdown kept rejecting
+            // sends for 50 s after the message promised the wait was over.
+            if ($lastPmTs !== null && $lastPmTs > (time() - 60)) {
                 $secs = 60 - (time() - $lastPmTs);
                 PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_message_flooding_denied').$secs.__('takemessage.std_before_sending_pm'));
             }

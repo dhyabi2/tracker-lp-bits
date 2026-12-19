@@ -247,6 +247,25 @@ class SettingsController extends BasePageController
             $data[$config] = $request->post($config) ?? null;
         }
 
+        // Audit2-review: the seedbonus ledger is decimal(20,1) — shop prices
+        // with sub-tenth precision can never be charged exactly and would
+        // fail every purchase at runtime, so they are rejected here. The
+        // list covers every consumable price in the shop catalogue (traffic
+        // exchanges included). Zero/negative values are exempt: they are the
+        // "item disabled" sentinel and are never charged.
+        if ($section === 'bonus') {
+            $priceFields = [
+                'cancel_hr', 'attendance_card', 'one_tmp_invite', 'rainbow_id', 'change_username_card', 'customtitle', 'vipstatus', 'oneinvite',
+                'onegbupload', 'fivegbupload', 'tengbupload', 'hundredgbupload', 'tengbdownload', 'hundredgbdownload',
+            ];
+            foreach ($priceFields as $priceField) {
+                $priceValue = $data[$priceField] ?? null;
+                if ($priceValue !== null && is_numeric($priceValue) && (float) $priceValue > 0 && abs(round((float) $priceValue, 1) - (float) $priceValue) > 1e-9) {
+                    return $this->abortResponse('Error', "Bonus price $priceField must have at most one decimal place (got $priceValue).", true, 422);
+                }
+            }
+        }
+
         // Special: site_language_enabled is an array
         if ($section === 'main') {
             $data['site_language_enabled'] = $request->post('site_language_enabled', []);

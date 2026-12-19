@@ -44,9 +44,12 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
         return Offer::query()->where('id', $id)->first(['yeah', 'against', 'allowed', 'userid', 'name']);
     }
 
-    public function offerNameExists(string $name): bool
+    public function offerNameExists(string $name, int $excludeId = 0): bool
     {
-        return Offer::query()->where('name', $name)->exists();
+        return Offer::query()
+            ->where('name', $name)
+            ->where('id', '<>', $excludeId)
+            ->exists();
     }
 
     /**

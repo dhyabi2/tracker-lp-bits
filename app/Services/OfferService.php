@@ -251,6 +251,12 @@ final class OfferService
             $this->abort(__('offers.std_error'), __('offers.std_must_select_category'));
         }
 
+        // Audit2-4: same uniqueness guard as handleCreate — the edit path
+        // used to allow duplicate offer names since nothing enforces them.
+        if ($this->offerRepository->offerNameExists($name, $id)) {
+            $this->abort(__('offers.std_error'), __('offers.std_offer_exists'), false);
+        }
+
         $this->offerRepository->updateOffer($id, [
             'category' => $cat,
             'name' => $name,

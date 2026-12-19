@@ -80,14 +80,15 @@ final class NotificationFeed
             'staff' => $this->staffItems($userId, (int) ($cursors['staff'] ?? 0), self::LIMIT, true),
         ];
 
-        $merged = [];
-        foreach ($byChannel as $items) {
-            foreach ($items as $item) {
-                $merged[] = $item;
-            }
-        }
-        $this->sortMerged($merged);
-        $page = array_slice($merged, 0, self::LIMIT);
+        // Audit2-1: the page must be the OLDEST slice, not the newest.
+        // Per-channel fetches are ascending, so only an oldest-first
+        // merge makes the delivered set within each channel a contiguous
+        // prefix of the fetched sequence — the invariant the cursor
+        // advance below relies on. The newest-first composition used to
+        // deliver a suffix: the advance loop broke on the first element,
+        // cursors froze under cross-channel congestion, oldest items
+        // were never delivered and the newest ones repeated every poll.
+        $page = $this->mergeChannelHeads($byChannel, self::LIMIT);
 
         $deliveredByChannel = [];
         foreach ($page as $item) {
@@ -376,6 +377,52 @@ final class NotificationFeed
                 ?: (self::CHANNEL_RANK[$b['type'] ?? ''] ?? 9) <=> (self::CHANNEL_RANK[$a['type'] ?? ''] ?? 9)
                 ?: ((int) ($b['_seq'] ?? 0)) <=> ((int) ($a['_seq'] ?? 0));
         });
+    }
+
+    /**
+     * K-way merge of the per-channel ascending sequences: at each step the
+     * channel head with the oldest timestamp wins. A global timestamp sort
+     * cannot guarantee the contiguous per-channel prefix the cursor
+     * advance relies on — after a clock rollback a higher channel seq with
+     * a lower timestamp would enter the page ahead of its predecessor,
+     * stalling the cursor forever while redelivering the newer item every
+     * poll. Merging heads only makes the prefix property unconditional:
+     * within a channel the page order is always the seq order.
+     *
+     * @param  array<string, list<array<string, mixed>>>  $byChannel
+     * @return list<array<string, mixed>>
+     */
+    private function mergeChannelHeads(array $byChannel, int $limit): array
+    {
+        $heads = array_fill_keys(array_keys($byChannel), 0);
+        $page = [];
+        while (count($page) < $limit) {
+            $bestChannel = null;
+            $bestKey = null;
+            foreach ($byChannel as $channel => $items) {
+                $idx = $heads[$channel];
+                if (! isset($items[$idx])) {
+                    continue;
+                }
+                $item = $items[$idx];
+                $key = [
+                    $item['timestamp'] ?? 0,
+                    self::CHANNEL_RANK[$item['type'] ?? ''] ?? 9,
+                    (int) ($item['_seq'] ?? 0),
+                ];
+                if ($bestKey === null || $key < $bestKey) {
+                    $bestKey = $key;
+                    $bestChannel = $channel;
+                }
+            }
+            if ($bestChannel === null) {
+                break;
+            }
+            $page[] = $byChannel[$bestChannel][$heads[$bestChannel]];
+            $heads[$bestChannel]++;
+        }
+
+        return $page;
     }
 
     /**
