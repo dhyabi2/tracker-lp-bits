@@ -384,12 +384,15 @@ final class Shoutbox
                 $userRow = UserDisplay::row($currUserId);
                 $userRow = is_array($userRow) ? $userRow : [];
                 $nickReplyName = trim((string) ($userRow['username'] ?? ''));
-                $linkExt = '';
+                $linkExt = null;
                 if ($nickReplyName !== '' && $currentUserId > 0) {
                     // Progressive enhancement: the link keeps its real
                     // userdetails href; JS intercepts the click and inserts
                     // the nick into the input instead.
-                    $linkExt = 'data-nick="'.htmlspecialchars($nickReplyName, ENT_QUOTES).'" title="'.htmlspecialchars($tooltipReply, ENT_QUOTES).'"';
+                    // Audit2-6: both dynamic values are ENT_QUOTES-escaped
+                    // attribute values, so the assembled attribute markup is
+                    // trusted by construction.
+                    $linkExt = SafeHtml::fromTrustedHtml('data-nick="'.htmlspecialchars($nickReplyName, ENT_QUOTES).'" title="'.htmlspecialchars($tooltipReply, ENT_QUOTES).'"');
                 }
                 $username = UserDisplay::username($currUserId, false, true, true, true, false, false, $linkExt, true);
                 $classBadge = self::classBadgeData((int) ($userRow['class'] ?? 0));

@@ -428,6 +428,16 @@ class BBCodeTest extends TestCase
         $this->assertSame('', BBCode::sanitizeUrl(''));
     }
 
+    public function test_sanitize_url_rejects_protocol_relative_urls(): void
+    {
+        // Audit2-7: protocol-relative URLs inherit the page scheme but
+        // point at an external host — external links in disguise.
+        $this->assertNull(BBCode::sanitizeUrl('//evil.com/phish'));
+        $this->assertNull(BBCode::sanitizeUrl('/\\evil.com/phish'));
+        $this->assertNull(BBCode::sanitizeUrl('\\\\evil.com/phish'));
+        $this->assertNull(BBCode::sanitizeUrl('  //evil.com/phish  '));
+    }
+
     public function test_img_escapes_src_in_attribute(): void
     {
         // src with quotes should be escaped in the HTML attribute.

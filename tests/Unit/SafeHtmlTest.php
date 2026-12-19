@@ -179,6 +179,15 @@ final class SafeHtmlTest extends TestCase
     /**
      * Sanitizer allows relative URLs.
      */
+    public function test_sanitizer_strips_protocol_relative_urls(): void
+    {
+        // Audit2-7: //evil.com inherits the scheme but not the host —
+        // it is an external reference and must not survive sanitisation.
+        $result = HtmlSanitizer::sanitize('<a href="//evil.com/phish">link</a>');
+        $this->assertStringNotContainsString('//evil.com', $result);
+        $this->assertStringContainsString('link', $result);
+    }
+
     public function test_sanitizer_allows_relative_urls(): void
     {
         $result = HtmlSanitizer::sanitize('<a href="/page">link</a>');

@@ -128,10 +128,15 @@ final class BBCode
             }
         }
 
-        // Also check for scheme-less but dangerous patterns like
-        // "//evil.com" (protocol-relative) — allow but they're fine.
-        // And "&#x6a;avascript:" that decoded to "javascript:" is
+        // Audit2-7: protocol-relative "//evil.com" (and the backslash
+        // variant, which browsers normalise to the same thing) inherits
+        // the page scheme but NOT the host — it is an external URL in
+        // disguise, so it is rejected like any other non-allowlisted
+        // reference. "&#x6a;avascript:" that decoded to "javascript:" is
         // already caught above.
+        if (str_starts_with($trimmed, '//') || str_starts_with($trimmed, '/\\') || str_starts_with($trimmed, '\\\\')) {
+            return null;
+        }
 
         return $trimmed;
     }

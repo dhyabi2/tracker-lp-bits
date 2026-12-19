@@ -278,7 +278,7 @@ final class UserDisplay
         bool $target = false,
         bool $bracket = false,
         bool $withtitle = false,
-        string|SafeHtml $link_ext = '',
+        ?SafeHtml $link_ext = null,
         bool $underline = false,
     ): SafeHtml {
         $id = (int) $id;
@@ -336,7 +336,7 @@ final class UserDisplay
 
             if ($link) {
                 $username = SafeHtml::fromView('components.support.user-link', [
-                    'linkExt' => is_string($link_ext) ? new HtmlString($link_ext) : $link_ext,
+                    'linkExt' => $link_ext,
                     'href' => $href,
                     'target' => $target,
                     'cls' => $classNameColored,
