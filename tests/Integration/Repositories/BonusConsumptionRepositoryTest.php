@@ -51,6 +51,7 @@ final class BonusConsumptionRepositoryTest extends TestCase
         // The ledger column is decimal(20,1): a 0.05 price can never be
         // charged exactly — it must fail explicitly, not in a cryptic
         // optimistic-concurrency rollback.
+        /** @var User $user */
         $user = User::factory()->create(['seedbonus' => 100.5]);
 
         $this->expectException(\InvalidArgumentException::class);
