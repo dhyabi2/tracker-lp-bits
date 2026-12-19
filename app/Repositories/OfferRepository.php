@@ -49,6 +49,11 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
         return Offer::query()->where('name', $name)->exists();
     }
 
+    public function offerNameExistsExcept(string $name, int $excludeId): bool
+    {
+        return Offer::query()->where('name', $name)->where('id', '<>', $excludeId)->exists();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

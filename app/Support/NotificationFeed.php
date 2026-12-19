@@ -86,8 +86,16 @@ final class NotificationFeed
                 $merged[] = $item;
             }
         }
-        $this->sortMerged($merged);
-        $page = array_slice($merged, 0, self::LIMIT);
+        // Audit2-1: the page must be the OLDEST slice, not the newest.
+        // Per-channel fetches are ascending, so only an oldest-first
+        // merge makes the delivered set within each channel a contiguous
+        // prefix of the fetched sequence — the invariant the cursor
+        // advance below relies on. The newest-first composition used to
+        // deliver a suffix: the advance loop broke on the first element,
+        // cursors froze under cross-channel congestion, oldest items
+        // were never delivered and the newest ones repeated every poll.
+        $this->sortMergedAscending($merged);
+        $page = array_values(array_slice($merged, 0, self::LIMIT));
 
         $deliveredByChannel = [];
         foreach ($page as $item) {
@@ -375,6 +383,23 @@ final class NotificationFeed
             return ($b['timestamp'] ?? 0) <=> ($a['timestamp'] ?? 0)
                 ?: (self::CHANNEL_RANK[$b['type'] ?? ''] ?? 9) <=> (self::CHANNEL_RANK[$a['type'] ?? ''] ?? 9)
                 ?: ((int) ($b['_seq'] ?? 0)) <=> ((int) ($a['_seq'] ?? 0));
+        });
+    }
+
+    /**
+     * Oldest-first ordering for the delivery pass: within a channel the
+     * ascending id sequence is also timestamp-ascending, so slicing the
+     * merged top-LIMIT leaves a contiguous per-channel prefix — exactly
+     * what the cursor advance in since() expects.
+     *
+     * @param  list<array<string, mixed>>  $items
+     */
+    private function sortMergedAscending(array &$items): void
+    {
+        usort($items, static function (array $a, array $b): int {
+            return ($a['timestamp'] ?? 0) <=> ($b['timestamp'] ?? 0)
+                ?: (self::CHANNEL_RANK[$a['type'] ?? ''] ?? 9) <=> (self::CHANNEL_RANK[$b['type'] ?? ''] ?? 9)
+                ?: ((int) ($a['_seq'] ?? 0)) <=> ((int) ($b['_seq'] ?? 0));
         });
     }
 

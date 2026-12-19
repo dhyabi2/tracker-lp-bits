@@ -130,6 +130,12 @@ final class ForumModerationService implements ForumModerationServiceInterface
 
         $todayDate = date('Y-m-d');
         $this->cacheDelete('forum_'.$forumid.'_post_'.$todayDate.'_count');
+        // Audit2-3: the daily and per-entity counters are written on post
+        // creation — every deletion path must drop them too, otherwise the
+        // forum index shows inflated numbers for up to 30 minutes.
+        $this->cacheDelete('today_'.$todayDate.'_posts_count');
+        $this->cacheDelete('topic_'.$topicid.'_post_count');
+        $this->cacheDelete('user_'.$targetUserid.'_post_count');
         $this->cacheDelete('total_posts_count');
         $this->cacheDelete('total_topics_count');
         $cached = $this->cacheGet('forum_'.$forumid.'_last_replied_topic_content');
@@ -186,6 +192,11 @@ final class ForumModerationService implements ForumModerationServiceInterface
         $this->cacheDelete('user_'.$targetUserid.'_post_count');
         $this->cacheDelete('topic_'.$topicid.'_post_count');
         $this->cacheDelete('total_posts_count');
+        // Audit2-3: same daily counters as deleteTopic — post creation
+        // clears both, so post deletion must too.
+        $todayDate = date('Y-m-d');
+        $this->cacheDelete('forum_'.$forumid.'_post_'.$todayDate.'_count');
+        $this->cacheDelete('today_'.$todayDate.'_posts_count');
         $cached = $this->cacheGet('forum_'.$forumid.'_last_replied_topic_content');
         if (is_array($cached) && ($cached['lastpost'] ?? null) == $postid) {
             $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');

@@ -21,6 +21,8 @@ interface OfferRepositoryInterface
 
     public function offerNameExists(string $name): bool;
 
+    public function offerNameExistsExcept(string $name, int $excludeId): bool;
+
     /**
      * @param  array<string, mixed>  $data
      */

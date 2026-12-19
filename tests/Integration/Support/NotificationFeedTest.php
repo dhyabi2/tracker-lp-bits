@@ -216,6 +216,67 @@ final class NotificationFeedTest extends TestCase
         $this->assertFalse($data2['has_more']);
     }
 
+    public function test_since_cross_channel_congestion_delivers_everything_exactly_once(): void
+    {
+        // Audit2-1 regression: 25 PMs and 25 comments with strictly
+        // interleaving timestamps. The newest-first page composition used
+        // to deliver a per-channel suffix — the cursor advance broke on
+        // the first element, froze at 0, the oldest comments never
+        // surfaced and the newest repeated on every poll.
+        $owner = $this->createUser('cng_owner');
+        $sender = $this->createUser('cng_sender');
+        $torrentId = $this->createTorrent($owner);
+        $baseTs = time() - 7200;
+
+        $pmIds = [];
+        $commentIds = [];
+        for ($i = 0; $i < 25; $i++) {
+            $pmIds[] = $this->createPm($owner, $sender, $baseTs + $i * 2);
+            $commentIds[] = (int) DB::table('comments')->insertGetId([
+                'user' => $sender,
+                'torrent' => $torrentId,
+                'added' => date('Y-m-d H:i:s', $baseTs + $i * 2 + 1),
+                'text' => 'c', 'ori_text' => 'c', 'offer' => 0, 'request' => 0, 'anonymous' => 0,
+            ]);
+        }
+
+        [$delivered, $cursors] = $this->drainSince($owner);
+
+        $expected = array_merge(
+            array_map(static fn (int $id): string => 'pm_'.$id, $pmIds),
+            array_map(static fn (int $id): string => 'comment_'.$id, $commentIds),
+        );
+        sort($expected);
+        $actual = $delivered;
+        sort($actual);
+
+        // Every item arrives exactly once — no skips, no redelivery loop.
+        $this->assertSame($expected, $actual);
+        $this->assertSame(max($pmIds), $cursors['pm']);
+        $this->assertSame(max($commentIds), $cursors['comment']);
+    }
+
+    public function test_since_oldest_backlog_arrives_before_newer_items(): void
+    {
+        // The delivery order is catch-up order: the oldest undelivered
+        // items head the first page so nothing can starve behind a busy
+        // channel.
+        $owner = $this->createUser('old_owner');
+        $sender = $this->createUser('old_sender');
+
+        $ids = [];
+        for ($i = 0; $i < 25; $i++) {
+            $ids[] = $this->createPm($owner, $sender);
+        }
+
+        $data = $this->feed->since($owner, $this->zeroCursors());
+        $firstPageIds = array_map(static fn (array $n): string => (string) $n['id'], $data['notifications']);
+
+        $this->assertSame('pm_'.$ids[0], $firstPageIds[0]);
+        $this->assertContains('pm_'.$ids[19], $firstPageIds);
+        $this->assertNotContains('pm_'.$ids[20], $firstPageIds);
+    }
+
     public function test_since_mixed_channels_stable_order(): void
     {
         $owner = $this->createUser('mix_owner');

@@ -558,4 +558,51 @@ final class OfferServiceTest extends TestCase
         $this->assertNotNull($offer);
         $this->assertSame('Updated Name', $offer->name);
     }
+
+    public function test_handle_edit_rejects_name_of_another_offer(): void
+    {
+        // Audit2-4 regression: renaming an offer onto an existing offer's
+        // name must be rejected exactly like on create — the edit path had
+        // no uniqueness check at all.
+        $userId = $this->createUser();
+        $offerId = $this->insertOffer($userId, ['name' => 'My Offer']);
+        $this->insertOffer($userId, ['name' => 'Taken Name']);
+        $this->authenticatedUser(['id' => $userId, 'username' => 'testuser']);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'take_off_edit' => 1,
+            'id' => $offerId,
+            'name' => 'Taken Name',
+            'body' => 'Updated description',
+            'category' => 1,
+        ]);
+
+        $this->assertServiceThrows($request);
+
+        $offer = DB::table('offers')->where('id', $offerId)->first();
+        $this->assertNotNull($offer);
+        $this->assertSame('My Offer', $offer->name);
+    }
+
+    public function test_handle_edit_allows_keeping_the_same_name(): void
+    {
+        // Renaming to one's own current name is not a collision.
+        $userId = $this->createUser();
+        $offerId = $this->insertOffer($userId, ['name' => 'Same Name']);
+        $this->authenticatedUser(['id' => $userId, 'username' => 'testuser']);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'take_off_edit' => 1,
+            'id' => $offerId,
+            'name' => 'Same Name',
+            'body' => 'Updated description',
+            'category' => 1,
+        ]);
+
+        $result = $this->callService($request);
+
+        $this->assertInstanceOf(RedirectResponse::class, $result);
+    }
 }

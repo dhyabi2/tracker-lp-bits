@@ -46,6 +46,22 @@ final class BonusConsumptionRepositoryTest extends TestCase
         $this->assertSame(150.0, (float) $log->new_total_value);
     }
 
+    public function test_consume_user_bonus_preserves_fractional_remainder(): void
+    {
+        // Audit2-2 regression: bcsub without scale truncated 100.5 - 0.3
+        // to 100 instead of 100.2 — every fractional purchase undercharged.
+        $user = User::factory()->create(['seedbonus' => 100.5]);
+
+        $this->repository->consumeUserBonus(
+            $user->getKey(),
+            0.3,
+            BusinessType::EXCHANGE_UPLOAD->value,
+            'fractional consume'
+        );
+
+        $this->assertSame(100.2, round((float) User::query()->where('id', $user->getKey())->value('seedbonus'), 1));
+    }
+
     public function test_consume_user_bonus_throws_when_insufficient(): void
     {
         $user = User::factory()->create(['seedbonus' => 10.0]);

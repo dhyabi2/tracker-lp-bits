@@ -73,7 +73,10 @@ class BonusConsumptionRepository extends BaseRepository
                 throw new \LogicException('User bonus not enough.');
             }
 
-            $newUserBonus = bcsub(Decimal::of($oldUserBonus), Decimal::of($requireBonus));
+            // Audit2-2: scale 10, same as the credit path — with the
+            // default bcmath.scale=0 the subtraction truncated to integer,
+            // so a 0.3 purchase on a 100.5 balance charged 0.5 less.
+            $newUserBonus = bcsub(Decimal::of($oldUserBonus), Decimal::of($requireBonus), 10);
             $log = "user: {$userId}, requireBonus: $requireBonus, oldUserBonus: $oldUserBonus, newUserBonus: $newUserBonus, logBusinessType: $logBusinessType, logComment: $logComment";
             Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
             $userUpdates['seedbonus'] = $newUserBonus;

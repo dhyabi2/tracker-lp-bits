@@ -350,6 +350,57 @@ final class MessageServiceTest extends TestCase
         $this->assertSame('Test subject', $msg->subject);
     }
 
+    public function test_flood_window_blocks_pm_younger_than_countdown(): void
+    {
+        // Audit2-5 regression: a PM sent 30 s ago is inside the 60 s
+        // window — the old 10 s window let it through while the countdown
+        // still told the user to wait.
+        $sender = $this->createUser(['last_pm' => now()->subSeconds(30)->toDateTimeString()]);
+        $recipient = $this->createUser(['acceptpms' => 0, 'notifs' => '']);
+        $this->login($sender);
+
+        $request = Request::create('/messages.php', 'POST', [
+            'receiver' => $recipient->id,
+            'body' => 'Hello',
+            'subject' => 'Test',
+        ]);
+
+        $thrown = null;
+        try {
+            $this->callService(fn () => $this->service->takeMessage($request));
+        } catch (\Throwable $e) {
+            $thrown = $e;
+        }
+
+        $this->assertNotNull($thrown, '30 s since the last PM must still be blocked by the 60 s window');
+        $this->assertSame(0, DB::table('messages')->where('sender', $sender->id)->count());
+    }
+
+    public function test_flood_window_passes_pm_older_than_countdown(): void
+    {
+        // Audit2-5: 61 s since the last PM is outside the window — the
+        // countdown promised the wait is over, so the send must go through.
+        $sender = $this->createUser(['last_pm' => now()->subSeconds(61)->toDateTimeString()]);
+        $recipient = $this->createUser(['acceptpms' => 0, 'notifs' => '']);
+        $this->login($sender);
+
+        $request = Request::create('/messages.php', 'POST', [
+            'receiver' => $recipient->id,
+            'body' => 'Hello',
+            'subject' => 'Test',
+        ]);
+
+        $thrown = null;
+        try {
+            $this->callService(fn () => $this->service->takeMessage($request));
+        } catch (\Throwable $e) {
+            $thrown = $e;
+        }
+
+        $this->assertNull($thrown, '61 s since the last PM must pass the window');
+        $this->assertSame(1, DB::table('messages')->where('sender', $sender->id)->count());
+    }
+
     public function test_take_message_updates_sender_last_pm(): void
     {
         $sender = $this->createUser(['last_pm' => null]);

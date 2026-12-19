@@ -161,7 +161,7 @@ final class TorrentUploadRepositoryTest extends TestCase
     {
         return (int) DB::table('offers')->insertGetId([
             'userid' => $userId,
-            'name' => 'offer',
+            'name' => 'offer '.uniqid(),
             'allowed' => OfferAllowed::fromStringSafe($allowed)->value,
             'added' => now()->toDateTimeString(),
         ]);
