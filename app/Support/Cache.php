@@ -7,7 +7,6 @@ namespace App\Support;
 use App\Contracts\Repositories\SearchBoxRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\Events\UserUpdated;
-use App\Models\Setting;
 use App\Repositories\StaffMessageRepository;
 use App\Services\PasskeyUserLookup;
 use App\Support\Cache\NexusCache;
@@ -31,11 +30,7 @@ final class Cache
         $passkeyTag = $passkey !== '' ? substr(hash('sha256', $passkey), 0, 12) : '';
         Logger::writeWithContext("clear_user_cache, uid: $uid, passkey_sha256: $passkeyTag");
         self::forgetWithLocales("user_{$uid}_content");
-        self::forgetWithLocales("user_{$uid}_roles");
         self::forgetWithLocales("announce_user_passkey_$uid");
-        self::forgetWithLocales(Setting::DIRECT_PERMISSION_CACHE_KEY_PREFIX.$uid);
-        self::forgetWithLocales("user_role_ids:$uid");
-        self::forgetWithLocales("direct_permissions:$uid");
 
         $userInfo = app(UserRepositoryInterface::class)->findForCacheClear($uid);
 

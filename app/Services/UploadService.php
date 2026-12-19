@@ -24,6 +24,7 @@ use App\Support\Log;
 use App\Support\Logger;
 use App\Support\TorrentTags;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Rhilip\Bencode\Bencode;
@@ -190,6 +191,16 @@ class UploadService
         } catch (\Throwable $e) {
             if ($writtenTorrentFile !== null && is_file($writtenTorrentFile)) {
                 @unlink($writtenTorrentFile);
+            }
+            // Audit2-15: two concurrent uploads of the same torrent both
+            // pass the pre-insert info_hash check; the loser hits the
+            // unique index inside the transaction. Translate the constraint
+            // violation into the friendly duplicate redirect, not a 500.
+            if ($e instanceof QueryException && (int) ($e->errorInfo[1] ?? 0) === 1062) {
+                $winnerId = $this->repositories->torrent->findIdByInfoHash($infoHash);
+                if ($winnerId !== null) {
+                    throw new TorrentAlreadyExistsException($winnerId);
+                }
             }
 
             throw $e;

@@ -93,7 +93,6 @@ final class IndexPageService
             canLog: $canLog,
             news: $news,
             shoutbox: $shoutbox,
-            extraModules: '',
             forumPosts: $forumPosts,
             latestTorrents: $latestTorrents,
             topUploaders: $topUploaders,
