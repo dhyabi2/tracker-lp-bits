@@ -96,6 +96,46 @@ final class TableFormStructureTest extends TestCase
         self::assertStringContainsString('name="conusr[]"', $html);
     }
 
+    public function test_takeconfirm_confirms_only_own_pending_invitees(): void
+    {
+        /** @var User $inviter */
+        $inviter = User::factory()->create(['class' => UserClass::USER->value]);
+        /** @var User $pending */
+        $pending = User::factory()->create([
+            'invited_by' => $inviter->id,
+            'status' => 0,
+        ]);
+        /** @var User $stranger */
+        $stranger = User::factory()->create(['status' => 0]);
+
+        $response = $this->withNexusCookie($inviter)->post('/takeconfirm?id='.$inviter->id, [
+            'conusr' => [$pending->id, $stranger->id],
+        ]);
+
+        $response->assertRedirect();
+        self::assertSame(1, (int) $pending->fresh()->status->value, 'own pending invitee confirmed');
+        self::assertSame(0, (int) $stranger->fresh()->status->value, 'foreign user untouched');
+    }
+
+    public function test_takeconfirm_rejects_non_owner(): void
+    {
+        /** @var User $inviter */
+        $inviter = User::factory()->create(['class' => UserClass::USER->value]);
+        /** @var User $pending */
+        $pending = User::factory()->create([
+            'invited_by' => $inviter->id,
+            'status' => 0,
+        ]);
+        /** @var User $intruder */
+        $intruder = User::factory()->create(['class' => UserClass::USER->value]);
+
+        $this->withNexusCookie($intruder)->post('/takeconfirm?id='.$inviter->id, [
+            'conusr' => [$pending->id],
+        ]);
+
+        self::assertSame(0, (int) $pending->fresh()->status->value, 'non-owner cannot confirm');
+    }
+
     public function test_invite_confirmed_filter_does_not_return_pending(): void
     {
         /** @var User $inviter */

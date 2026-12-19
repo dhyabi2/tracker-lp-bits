@@ -29,6 +29,7 @@ use App\ViewModels\InvitePageViewModel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class InviteController extends BasePageController
@@ -42,6 +43,36 @@ class InviteController extends BasePageController
     public function inviteSubmit(InviteActionRequest $request): View|RedirectResponse|Response
     {
         return $this->invite($request);
+    }
+
+    /**
+     * Confirm selected pending invitees (legacy /takeconfirm).
+     *
+     * The inviter confirms their own invitees; staff can confirm anyone's.
+     * Only rows that are both invited_by the given owner and still pending
+     * are touched — the selection cannot cross account boundaries.
+     */
+    public function takeConfirm(Request $request): RedirectResponse
+    {
+        $id = (int) $request->input('id', $request->query('id', 0));
+        $currentUserId = (int) $this->actor->id;
+        $isStaff = $this->actor->can(PermissionEnum::STAFF_MEMBER);
+
+        if ($id > 0 && ($currentUserId === $id || $isStaff)) {
+            $ids = array_values(array_filter(array_map(
+                'intval',
+                (array) $request->input('conusr', [])
+            )));
+            if ($ids !== []) {
+                DB::table('users')
+                    ->whereIn('id', $ids)
+                    ->where('invited_by', $id)
+                    ->where('status', UserStatus::PENDING->value)
+                    ->update(['status' => UserStatus::CONFIRMED->value]);
+            }
+        }
+
+        return redirect('/web/invite?id='.$id.'&menu=invitee');
     }
 
     public function invite(Request $request): View|RedirectResponse|Response

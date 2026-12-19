@@ -3,6 +3,7 @@
 use App\Http\Controllers\BitbucketUploadController;
 use App\Http\Controllers\CompatRedirectController;
 use App\Http\Controllers\FriendsController;
+use App\Http\Controllers\InviteController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OfferController;
@@ -113,13 +114,10 @@ Route::get('/checkuser', function (Request $request) {
         ? redirect("/nexusphp/user/users/{$id}")
         : redirect('/nexusphp/user/users');
 })->name('checkuser.legacy');
-Route::post('/takeconfirm', function (Request $request) {
-    $id = (int) $request->input('id', $request->query('id', 0));
-
-    return $id > 0
-        ? redirect("/nexusphp/user/users/{$id}")
-        : redirect('/nexusphp/user/users');
-})->name('takeconfirm.legacy');
+// Audit3-review: takeconfirm is a live feature — the inviter confirms their
+// own pending invitees from /web/invite. Staff confirmation of arbitrary
+// users stays in the Filament UserResource action.
+Route::post('/takeconfirm', [InviteController::class, 'takeConfirm'])->name('takeconfirm.legacy');
 $get301('/user-ban-log', '/web/user-ban-log');
 Route::post('/user-ban-log', [CompatRedirectController::class, 'post']);
 $get301('/torrent_info', '/web/torrent_info');
