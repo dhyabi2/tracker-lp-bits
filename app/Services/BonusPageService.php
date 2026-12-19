@@ -69,8 +69,11 @@ final class BonusPageService
 
         $allBonus = $this->buildBonusArray();
 
-        $action = htmlspecialchars((string) $request->query('action', ''));
-        $do = htmlspecialchars((string) $request->query('do', ''));
+        // Audit2-14: no htmlspecialchars here — both values are used as
+        // match/lookup keys, not output, so escaping at this layer only
+        // corrupts the keys; output-layer escaping is the template's job.
+        $action = (string) $request->query('action', '');
+        $do = (string) $request->query('do', '');
 
         $msg = $this->resolveDoMessage($do, $actor, $lockText);
 

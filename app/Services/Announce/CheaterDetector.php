@@ -9,6 +9,7 @@ use App\Exceptions\TrackerException;
 use App\Repositories\LogRepository;
 use App\Repositories\UserAccountRepository;
 use App\Repositories\UserCleanupRepository;
+use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use Illuminate\Support\Facades\DB;
@@ -83,6 +84,7 @@ final class CheaterDetector
                     'leechers' => $leechers,
                     'comment' => $comment,
                 ]);
+                $this->forgetCheaterCounts();
                 $this->userAccountRepository->updateById($user->id, ['enabled' => false]);
                 $this->userCleanupRepository->insertBanLogs([[
                     'uid' => $user->id,
@@ -143,8 +145,21 @@ final class CheaterDetector
                 'hit' => 1,
                 'comment' => $comment,
             ]);
+            $this->forgetCheaterCounts();
         } else {
             $this->logRepository->incrementCheaterHit((int) $cheaterId);
+            $this->forgetCheaterCounts();
         }
+    }
+
+    /**
+     * Audit2-12: staff cheater counters cached for the header/alerts must
+     * not outlive the mutations for their full 900 s TTL.
+     */
+    private function forgetCheaterCounts(): void
+    {
+        $cache = NexusCache::instance();
+        $cache?->forget('staff_cheater_count', true);
+        $cache?->forget('staff_new_cheater_count', true);
     }
 }

@@ -5,9 +5,6 @@
 @section('content')
 <h1 class="nx-sr-only">{{ __('index.head_home') }}</h1>
 @include('index.sections.news')
-@if(!empty($extraModules))
-{{ ($extraModules ?? '') }}
-@endif
 @include('index.sections.shoutbox')
 @include('index.sections.forum_posts')
 @if($latestTorrents->show)

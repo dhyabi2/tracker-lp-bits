@@ -72,7 +72,7 @@ final class UserModerationCommentCommand
             $new = $old - abs($valueAtomic);
         }
         if ($new < 0) {
-            throw new NexusException("New value($new) lte 0");
+            throw new NexusException("New value($new) lt 0");
         }
         // for administrator, use english
         $modCommentText = Locale::trans('message.field_value_change_message_body', ['field' => Locale::trans("user.labels.{$sourceField}", [], 'en'), 'operator' => $operator->username, 'old' => $formatSize ? Format::size((float) $old) : $old, 'new' => $formatSize ? Format::size((float) $new) : $new, 'reason' => $reason], 'en');

@@ -44,7 +44,10 @@ final class CoverThumb
             return $url;
         }
 
-        $key = md5($url.'|'.$maxWidth.'x'.$maxHeight);
+        // Audit2-11: quality is part of the thumbnail identity — without
+        // it requests for the same geometry at different qualities
+        // collided on one cached file.
+        $key = md5($url.'|'.$maxWidth.'x'.$maxHeight.'|q'.$quality);
         $relativeDir = 'covers/'.substr($key, 0, 2);
         $filename = $key.'.jpg';
         $absoluteDir = Path::makeFolder($saveDir.'/', $relativeDir, $rootPath);

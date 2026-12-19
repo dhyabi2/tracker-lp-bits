@@ -102,13 +102,14 @@ class CheaterResource extends Resource
                             'dealtwith' => 1,
                             'dealtby' => Auth::id() ?? 0,
                         ]);
-                        $cache = NexusCache::instance();
-                        $cache?->forget('staff_new_cheater_count', true);
+                        self::forgetCheaterCounts();
                     }),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->after(fn () => self::forgetCheaterCounts()),
             ])
             ->toolbarActions([
-                DeleteBulkAction::make(),
+                DeleteBulkAction::make()
+                    ->after(fn () => self::forgetCheaterCounts()),
                 BulkAction::make('mark_dealt_bulk')
                     ->label(__('label.cheater.mark_dealt_bulk'))
                     ->icon('heroicon-o-check')
@@ -122,10 +123,21 @@ class CheaterResource extends Resource
                                 'dealtby' => Auth::id() ?? 0,
                             ]);
                         });
-                        $cache = NexusCache::instance();
-                        $cache?->forget('staff_new_cheater_count', true);
+                        self::forgetCheaterCounts();
                     }),
             ]);
+    }
+
+    /**
+     * Audit2-12: the header reads staff_cheater_count (total) while only
+     * staff_new_cheater_count was ever forgotten — both must go on any
+     * mutation or the counters stay stale for the full 900 s TTL.
+     */
+    private static function forgetCheaterCounts(): void
+    {
+        $cache = NexusCache::instance();
+        $cache?->forget('staff_cheater_count', true);
+        $cache?->forget('staff_new_cheater_count', true);
     }
 
     public static function getRelations(): array

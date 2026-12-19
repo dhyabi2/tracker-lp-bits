@@ -39,7 +39,6 @@ class Setting extends NexusModel
     /** @var array<int|string, mixed> */
     public static array $permissionMustHaveClass = ['defaultclass', 'staffmem'];
 
-    const DIRECT_PERMISSION_CACHE_KEY_PREFIX = 'nexus_direct_permissions_';
 
     const ROLE_PERMISSION_CACHE_KEY_PREFIX = 'nexus_role_permissions_';
 
@@ -110,16 +109,20 @@ class Setting extends NexusModel
     /** @param  array<int|string, mixed>  $allowed */
     public static function updateUserTokenPermissionAllowedCache(array $allowed = []): void
     {
-        $redis = Redis::connection()->client();
-        $key = self::USER_TOKEN_PERMISSION_ALLOWED_CACHE_KRY;
-        $redis->unlink($key);
-        // must not use cache
-        if (empty($allowed)) {
-            $allowed = self::getFromDb('permission.user_token_allowed');
-        }
-        if (! empty($allowed)) {
-            $redis->sAdd($key, ...$allowed);
-        }
+        // Audit2-13: same RedisGuard fail-soft as every other Redis touch —
+        // a stopped Redis must not throw out of a settings save.
+        \App\Support\RedisGuard::attempt(static function () use ($allowed): void {
+            $redis = Redis::connection()->client();
+            $key = self::USER_TOKEN_PERMISSION_ALLOWED_CACHE_KRY;
+            $redis->unlink($key);
+            // must not use cache
+            if (empty($allowed)) {
+                $allowed = self::getFromDb('permission.user_token_allowed');
+            }
+            if (! empty($allowed)) {
+                $redis->sAdd($key, ...$allowed);
+            }
+        });
     }
 
     public static function getDefaultLang(): string

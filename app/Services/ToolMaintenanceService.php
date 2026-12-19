@@ -172,16 +172,10 @@ class ToolMaintenanceService
         }
         $class = $userInfo['class'];
 
-        // Class permission
-        $classPermissions = $this->listUserClassPermissions($class);
-
-        // Role permission
-        $rolePermissions = [];
-
-        // Direct permission
-        $directPermissions = [];
-
-        $allPermissions = array_merge($classPermissions, $rolePermissions, $directPermissions);
+        // Audit2-19: the user_roles/user_permissions tables never existed
+        // in this codebase — the role and direct permission collections
+        // were permanently empty, so only class permissions remain.
+        $allPermissions = $this->listUserClassPermissions($class);
         Logger::writeWithContext((string) ("{$log}, allPermissions: ".json_encode($allPermissions)), (string) 'info', (bool) false);
         $result = array_combine($allPermissions, $allPermissions);
         $this->uidPermissionsCached[$uid] = $result;

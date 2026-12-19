@@ -89,4 +89,23 @@ final class CoverThumbTest extends TestCase
 
         $this->assertSame('fake.png', $result);
     }
+
+    public function test_quality_is_part_of_the_thumbnail_cache_key(): void
+    {
+        // Audit2-11: same source and geometry at different qualities must
+        // not collide on one cached file.
+        if (! extension_loaded('gd')) {
+            $this->markTestSkipped('gd required');
+        }
+        $img = imagecreatetruecolor(10, 10);
+        $this->assertNotFalse($img);
+        imagepng($img, $this->root.'valid.png');
+
+        $q80 = $this->thumb()->url('valid.png', 100, 100, 80, $this->saveDir, 'covers', $this->root);
+        $q60 = $this->thumb()->url('valid.png', 100, 100, 60, $this->saveDir, 'covers', $this->root);
+
+        $this->assertNotSame($q80, $q60);
+        $this->assertStringContainsString('/web/coverimage?p=', $q80);
+        $this->assertStringContainsString('/web/coverimage?p=', $q60);
+    }
 }
