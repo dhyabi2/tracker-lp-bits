@@ -1598,10 +1598,17 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('submit', function (e) {
         if (e.defaultPrevented) { return; }
         var form = e.target;
-        form.querySelectorAll('[data-submit-once]:not(:disabled)').forEach(function (button) {
-            button.disabled = true;
-            button.setAttribute('data-submit-once-submitting', '');
-        });
+        // Defer disabling past the submit event: the browser constructs the
+        // entry list right after it, and a control disabled by then is
+        // excluded — the clicked button's name/value (setdealt, delete, …)
+        // would never reach the server.
+        var buttons = form.querySelectorAll('[data-submit-once]:not(:disabled)');
+        setTimeout(function () {
+            buttons.forEach(function (button) {
+                button.disabled = true;
+                button.setAttribute('data-submit-once-submitting', '');
+            });
+        }, 0);
     });
     window.addEventListener('pageshow', function () {
         document.querySelectorAll('[data-submit-once-submitting]').forEach(function (button) {
