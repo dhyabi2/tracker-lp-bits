@@ -54,7 +54,9 @@
 @foreach (\App\Support\AssetAppender::getAppendFootersSafe() as $html)
 {{ $html }}
 @endforeach
-{{-- livewire.js carries the bundled Alpine: x-data works on any element
-     once it boots; auto-injection stays off on pages with no components. --}}
+{{-- livewire.js carries the bundled Alpine runtime for its own wire:*
+     evaluation; auto-injection stays off on pages with no components.
+     Plain Alpine components stay banned (ADR 0043) — interactivity is
+     Livewire for server state or vanilla data-* hooks for client state. --}}
 @livewireScripts
 </body></html>
