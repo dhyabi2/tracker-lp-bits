@@ -652,4 +652,93 @@ final class NotificationFeedTest extends TestCase
         $this->createShout($other, 'unrelated text');
         $this->assertTrue($this->feed->hasNewerThan($user, $cursors));
     }
+
+    /**
+     * ADR 0035 property test (deterministic seed): randomised backlogs
+     * across three channels with interleaving timestamps must drain with
+     * every item delivered exactly once, cursors never regressing and
+     * landing on each channel's max id.
+     */
+    public function test_since_randomised_backlogs_hold_delivery_invariants(): void
+    {
+        mt_srand(42035);
+
+        for ($scenario = 0; $scenario < 6; $scenario++) {
+            DB::table('messages')->delete();
+            DB::table('shoutbox')->delete();
+            DB::table('comments')->delete();
+
+            $owner = $this->createUser('rnd_owner_'.$scenario);
+            $sender = $this->createUser('rnd_sender_'.$scenario);
+            $torrentId = $this->createTorrent($owner);
+            $baseTs = time() - 7200;
+
+            $expected = [];
+            $maxIds = ['pm' => 0, 'shout' => 0, 'comment' => 0];
+            $clock = 0;
+            $pmCount = mt_rand(0, 55);
+            $shoutCount = mt_rand(0, 25);
+            $commentCount = mt_rand(0, 35);
+            $pending = ['pm' => $pmCount, 'shout' => $shoutCount, 'comment' => $commentCount];
+
+            while (array_sum($pending) > 0) {
+                do {
+                    $channel = ['pm', 'shout', 'comment'][mt_rand(0, 2)];
+                } while ($pending[$channel] === 0);
+                $ts = $baseTs + $clock;
+                $clock += mt_rand(1, 5);
+                if ($channel === 'pm') {
+                    $id = $this->createPm($owner, $sender, $ts);
+                    $expected[] = 'pm_'.$id;
+                    $maxIds['pm'] = max($maxIds['pm'], $id);
+                } elseif ($channel === 'shout') {
+                    // The shout channel carries @mentions only — a plain
+                    // shout is correctly invisible to the feed.
+                    $id = $this->createShout($sender, 'rnd '.$clock.' @rnd_owner_'.$scenario);
+                    $expected[] = 'shout_'.$id;
+                    $maxIds['shout'] = max($maxIds['shout'], $id);
+                } else {
+                    $id = (int) DB::table('comments')->insertGetId([
+                        'user' => $sender,
+                        'torrent' => $torrentId,
+                        'added' => date('Y-m-d H:i:s', $ts),
+                        'text' => 'c', 'ori_text' => 'c', 'offer' => 0, 'request' => 0, 'anonymous' => 0,
+                    ]);
+                    $expected[] = 'comment_'.$id;
+                    $maxIds['comment'] = max($maxIds['comment'], $id);
+                }
+                $pending[$channel]--;
+            }
+
+            // Drain manually so per-step invariants are observable: cursors
+            // must never regress, and no id may arrive twice across steps.
+            $cursors = $this->zeroCursors();
+            $seen = [];
+            for ($step = 0; $step < 20; $step++) {
+                $data = $this->feed->since($owner, $cursors);
+                foreach ($data['cursors'] as $channel => $position) {
+                    $this->assertGreaterThanOrEqual(
+                        $cursors[$channel],
+                        $position,
+                        "scenario {$scenario} step {$step}: {$channel} cursor regressed",
+                    );
+                }
+                foreach ($data['notifications'] as $n) {
+                    $key = (string) $n['id'];
+                    $this->assertArrayNotHasKey($key, $seen, "scenario {$scenario}: {$key} delivered twice");
+                    $seen[$key] = true;
+                }
+                if ($data['cursors'] === $cursors && $data['notifications'] === []) {
+                    break;
+                }
+                $cursors = $data['cursors'];
+            }
+
+            $missing = array_diff($expected, array_keys($seen));
+            $this->assertSame([], array_values($missing), "scenario {$scenario}: items never delivered");
+            foreach (['pm', 'shout', 'comment'] as $channel) {
+                $this->assertSame($maxIds[$channel], $cursors[$channel], "scenario {$scenario}: {$channel} cursor");
+            }
+        }
+    }
 }
