@@ -1174,3 +1174,87 @@ by final repository classes or static methods — see W2-01/W2-02).
   adding a fourth. A `wire:*` → `/ajax` → vanilla migration path exists
   only when a page graduates from widget to standalone (as `/shoutbox`
   did). Re-audit if a fourth paradigm ever appears.
+
+### ADR 0035: Notification feed cursors — k-way merge (Accepted, modernization plan sprint 1)
+
+- **Context:** `NotificationFeed` read channels oldest-first but assembled pages
+  newest-first, so the per-channel cursor advanced over undelivered prefixes
+  and stalled permanently under cross-channel interleaving.
+- **Decision:** K-way merge of channel streams with per-channel cursors;
+  a property test (`NotificationFeedCursorPropertyTest`) pins ordering and
+  no-loss/no-duplication invariants.
+- **Consequences:** Clock-rollback and interleaving can no longer strand
+  notifications; cursor semantics are test-pinned.
+
+### ADR 0036: Single decimal path for bonus arithmetic (Accepted, modernization plan sprint 1)
+
+- **Context:** `bcsub` without a scale argument truncated fractional bonus
+  prices (`bcmath.scale=0`); credit and debit paths scaled differently.
+- **Decision:** All bcmath operations on bonus money go through the shared
+  decimal helpers with an explicit scale; direct `bc*` calls outside them are
+  blocked by a ratchet test. Sub-tenth prices are rejected by validation —
+  `users.seedbonus` is `decimal(20,1)` and cannot represent them.
+- **Consequences:** One rounding policy everywhere; no silent truncation.
+
+### ADR 0037: ForumCounters — centralized counter invalidation (Accepted, modernization plan sprint 1)
+
+- **Context:** Forum/topic daily counters were invalidated inconsistently:
+  `createReply` reset both, `deletePost` neither, `deleteTopic` only one.
+- **Decision:** `App\Services\ForumCounters` owns invalidation for every
+  forum write path; call sites invoke it instead of touching cache keys.
+- **Consequences:** Counter staleness is impossible to reintroduce without
+  bypassing the single owner.
+
+### ADR 0039: Method-count ratchet on app/Support (Rejected, modernization plan review)
+
+- **Context:** The plan proposed extending `RepositorySizeTest`-style method
+  ceilings to `app/Support`, citing "21-method repositories" and `BdInfoExtra`.
+- **Decision:** Rejected — the premise did not verify: repositories sit at
+  exactly 20 public methods (within the existing limit), the large Support
+  classes are typed Config accessors where splitting is meaningless, and
+  `BdInfoExtra` has 13 methods. The ratchet would only flag intentional
+  classes — noise without value.
+- **Consequences:** No new gate; existing ceilings continue to apply.
+
+### ADR 0040: Transactions only in services (Rejected, modernization plan review)
+
+- **Context:** The plan proposed forbidding `DB::transaction()` in
+  repositories, moving all transaction boundaries into services.
+- **Decision:** Rejected by the maintainer — enforcing it means redrawing
+  the boundaries of ~20 repositories and their services on hot paths
+  (forum, announce, bonuses) for architectural purity alone; regression
+  risk outweighs the benefit.
+- **Consequences:** Transaction placement stays pragmatic: the layer that
+  owns the multi-write unit of work opens the transaction.
+
+### ADR 0041: Zero the four ratchet baselines (Rejected as completed-in-fact, modernization plan review)
+
+- **Context:** The plan assumed baselines of 102 mixed routes / 55+36 bare
+  trusted HTML / 88 `app()` calls, and proposed driving all four to zero.
+- **Decision:** Rejected by the maintainer — verification against current
+  code showed the audit waves already zeroed the trusted-HTML baselines;
+  the 4 remaining mixed routes are protocol endpoints (announce/scrape
+  legitimately accept GET+POST per the BitTorrent protocol); and the
+  residual `app()` calls are the lifecycle seams themselves
+  (`NexusContext`/`RequestContext`/`CurrentUser`). Nothing mechanical
+  remains to zero; what remains is seam redesign with doubtful ROI.
+- **Consequences:** Baselines stay at their current floors and may only
+  decrease per ADR 0005.
+
+### ADR 0042: Query budget coverage (Rejected, modernization plan review)
+
+- **Context:** The plan assumed hot pages lacked query-budget coverage and
+  proposed adding `QueryBudgetTest` coverage.
+- **Decision:** Rejected — the premise was false: `QueryBudgetTest` already
+  covers every page the plan named.
+- **Consequences:** No new work; existing budgets continue to ratchet.
+
+### ADR 0043: No Alpine x-data on legacy-chrome pages (Accepted, modernization plan)
+
+- **Context:** The strict public CSP disallows `unsafe-eval`, so plain
+  Alpine `x-data` cannot run on legacy-chrome pages; nothing enforced the
+  ban in CI.
+- **Decision:** A ratchet test pins `x-data` usage in legacy-chrome
+  templates at zero; interactivity uses Livewire `wire:*` or vanilla JS.
+- **Consequences:** The CSP-compatible interactivity rule is now enforced,
+  not just documented.
