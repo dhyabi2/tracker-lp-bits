@@ -50,7 +50,7 @@ class SettingsController extends BasePageController
         'main' => [
             'site_online', 'max_torrent_size', 'announce_interval', 'annintertwoage', 'annintertwo', 'anninterthreeage', 'anninterthree', 'signup_timeout',
             'minoffervotes', 'offervotetimeout', 'offeruptimeout', 'maxsubsize', 'postsperpage', 'topicsperpage', 'torrentsperpage', 'maxnewsnum',
-            'max_dead_torrent_time', 'maxusers', 'torrent_dir', 'iniupload', 'SITEEMAIL', 'ACCOUNTANTID', 'PAYPALACCOUNT', 'BITCOINADDRESS', 'ETHEREUMADDRESS', 'USDTADDRESS', 'SLOGAN',
+            'max_dead_torrent_time', 'maxusers', 'torrent_dir', 'iniupload', 'SITEEMAIL', 'ACCOUNTANTID', 'PAYPALACCOUNT', 'BITCOINADDRESS', 'ETHEREUMADDRESS', 'USDTADDRESS', 'NANOADDRESS', 'SLOGAN',
             'icplicense', 'autoclean_interval_one', 'autoclean_interval_two', 'autoclean_interval_three', 'autoclean_interval_four', 'autoclean_interval_five',
             'reportemail', 'invitesystem', 'registration', 'enablenfo',
             'showpolls', 'showstats', 'showlastxtorrents', 'showshoutbox', 'showoffer', 'sptime', 'enablebitbucket',

@@ -293,6 +293,24 @@ final class InfoRepositoryTest extends TestCase
         $this->assertTrue($result['enabled']);
     }
 
+    public function test_donation_page_data_includes_nano_address(): void
+    {
+        $address = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3';
+        Settings::saveBatch('main', ['NANOADDRESS' => $address]);
+        Settings::resetCache();
+
+        $result = $this->repository->donationPageData();
+
+        $nano = array_values(array_filter(
+            $result['crypto'],
+            static fn (array $wallet): bool => $wallet['coin'] === 'XNO'
+        ));
+
+        $this->assertCount(1, $nano);
+        $this->assertSame($address, $nano[0]['address']);
+        $this->assertStringStartsWith('data:image/', $nano[0]['qr']);
+    }
+
     public function test_get_user_history_posts_returns_empty_when_none(): void
     {
         /** @var User $user */

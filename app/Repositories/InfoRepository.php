@@ -137,7 +137,7 @@ final class InfoRepository implements InfoRepositoryInterface
         $accountantId = (int) Settings::get('main.ACCOUNTANTID', 1);
 
         $crypto = [];
-        foreach (['BITCOINADDRESS' => 'BTC', 'ETHEREUMADDRESS' => 'ETH', 'USDTADDRESS' => 'USDT (BEP20)'] as $key => $coin) {
+        foreach (['BITCOINADDRESS' => 'BTC', 'ETHEREUMADDRESS' => 'ETH', 'USDTADDRESS' => 'USDT (BEP20)', 'NANOADDRESS' => 'XNO'] as $key => $coin) {
             $address = trim((string) Settings::get('main.'.$key, ''));
             if ($address !== '') {
                 $crypto[] = [
@@ -164,6 +164,7 @@ final class InfoRepository implements InfoRepositoryInterface
         $payload = match ($key) {
             'BITCOINADDRESS' => 'bitcoin:'.$address,
             'ETHEREUMADDRESS' => 'ethereum:'.$address,
+            'NANOADDRESS' => 'nano:'.$address,
             default => $address,
         };
 

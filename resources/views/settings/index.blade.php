@@ -129,6 +129,7 @@
     <x-settings-text layout="grid" :label="__('settings.row_bitcoin_address')" name="BITCOINADDRESS" :value="$config['BITCOINADDRESS'] ?? ''" :note="__('settings.text_crypto_address_note')" />
     <x-settings-text layout="grid" :label="__('settings.row_ethereum_address')" name="ETHEREUMADDRESS" :value="$config['ETHEREUMADDRESS'] ?? ''" :note="__('settings.text_crypto_address_note')" />
     <x-settings-text layout="grid" :label="__('settings.row_usdt_address')" name="USDTADDRESS" :value="$config['USDTADDRESS'] ?? ''" :note="__('settings.text_crypto_address_note')" />
+    <x-settings-text layout="grid" :label="__('settings.row_nano_address')" name="NANOADDRESS" :value="$config['NANOADDRESS'] ?? ''" :note="__('settings.text_crypto_address_note')" />
     <x-settings-text layout="grid" :label="__('settings.row_site_email')" name="SITEEMAIL" :value="$config['SITEEMAIL'] ?? ''" :note="__('settings.text_site_email_note')" />
     <x-settings-text layout="grid" :label="__('settings.row_report_email')" name="reportemail" :value="$config['reportemail'] ?? ''" :note="__('settings.text_report_email_note')" />
     <x-settings-text layout="grid" :label="__('settings.row_site_slogan')" name="SLOGAN" :value="$config['SLOGAN'] ?? ''" :note="__('settings.text_site_slogan_note')" />

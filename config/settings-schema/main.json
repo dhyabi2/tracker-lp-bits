@@ -197,6 +197,12 @@
                 "null"
             ]
         },
+        "NANOADDRESS": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
         "SLOGAN": {
             "type": [
                 "string",

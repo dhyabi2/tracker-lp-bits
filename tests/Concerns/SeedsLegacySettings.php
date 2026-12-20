@@ -13,6 +13,7 @@ trait SeedsLegacySettings
         'BASEURL' => 'basic.BASEURL',
         'BITCOINADDRESS' => 'main.BITCOINADDRESS',
         'ETHEREUMADDRESS' => 'main.ETHEREUMADDRESS',
+        'NANOADDRESS' => 'main.NANOADDRESS',
         'PAYPALACCOUNT' => 'main.PAYPALACCOUNT',
         'REPORTMAIL' => 'main.reportemail',
         'SITEEMAIL' => 'main.SITEEMAIL',

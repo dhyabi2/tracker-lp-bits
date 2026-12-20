@@ -217,6 +217,7 @@ $MAIN = [
     'BITCOINADDRESS' => 'bc1q65rjnjzhfvjaq5mdtmgm5zumurswkduzp70ncw',
     'ETHEREUMADDRESS' => '0xd720C3C46cB340888a4686518aA283F60fD1ed37',
     'USDTADDRESS' => '0xd720C3C46cB340888a4686518aA283F60fD1ed37',
+    'NANOADDRESS' => '',
     'SLOGAN' => 'The Ultimate File Sharing Experience',
     'icplicense' => '',
     'autoclean_interval_one' => '3600',
