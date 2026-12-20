@@ -53,5 +53,3 @@ fwrite(STDERR, 'entries: '.count($entries).', unresolved families: '.count($unre
 foreach ($unresolved as $u) {
     fwrite(STDERR, '  unresolved: '.$u['file'].':'.$u['line']."\n");
 }
-
-@chmod($registryPath, 0666);
