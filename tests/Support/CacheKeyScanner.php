@@ -110,7 +110,8 @@ final class CacheKeyScanner
         for ($i = 0; $i < $len; $i++) {
             $ch = $expr[$i];
             if ($quote !== null) {
-                if ($ch === $quote && ($i === 0 || $expr[$i - 1] !== '\\')) {
+                // escaped quotes are out of scope — cache keys do not carry them
+                if ($ch === $quote) {
                     $quote = null;
                 }
 

@@ -89,7 +89,7 @@ final class CacheKeyRegistryTest extends TestCase
             $uncovered[] = $family;
         }
 
-        $annotations = self::$registry['ttl_only_families'] ?? [];
+        $annotations = self::$registry['ttl_only_families'];
         $missing = [];
         foreach ($uncovered as $family) {
             if (! isset($annotations[$family])) {
@@ -120,7 +120,7 @@ final class CacheKeyRegistryTest extends TestCase
         }
 
         $stale = [];
-        foreach (array_keys(self::$registry['ttl_only_families'] ?? []) as $family) {
+        foreach (array_keys(self::$registry['ttl_only_families']) as $family) {
             if (! isset($writeFamilies[$family])) {
                 $stale[] = $family.' (no longer a write family)';
 
