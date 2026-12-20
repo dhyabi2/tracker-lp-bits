@@ -76,7 +76,7 @@ final class CacheKeyScanner
                     if ($family !== null && ! str_starts_with($family, 'var:') && ! str_starts_with($family, 'prop:') && ! str_starts_with($family, 'list:') && ! str_starts_with($family, 'const:') && ! str_starts_with($family, 'helper:') && ! str_starts_with($family, 'key:')) {
                         // interpolation normalisation: {$var}/$var inside key
                         // strings carry no family information — one shape either way
-                        $family = preg_replace('/\{\$\w+\}|\$\w+/', '{…}', $family);
+                        $family = preg_replace('/\{\$[^}]*\}|\$\w+(?:(?:->\w+)|(?:\[[^\]]*\]))*/', '{…}', $family);
                     }
                     $calls[] = [
                         'file' => $this->relative($path, $appDir),
@@ -99,6 +99,45 @@ final class CacheKeyScanner
     }
 
     /**
+     * Cut everything past the end of the first call argument — literals in the
+     * value/TTL positions ('no record', format strings) are not part of the key.
+     */
+    private function firstArgument(string $expr): string
+    {
+        $depth = 0;
+        $quote = null;
+        $len = strlen($expr);
+        for ($i = 0; $i < $len; $i++) {
+            $ch = $expr[$i];
+            if ($quote !== null) {
+                if ($ch === $quote && ($i === 0 || $expr[$i - 1] !== '\\')) {
+                    $quote = null;
+                }
+
+                continue;
+            }
+            if ($ch === "'" || $ch === '"') {
+                $quote = $ch;
+
+                continue;
+            }
+            if ($ch === '(' || $ch === '[') {
+                $depth++;
+            } elseif ($ch === ')' || $ch === ']') {
+                if ($depth === 0) {
+                    // closing the outermost call paren — the first arg ended before it
+                    return substr($expr, 0, $i);
+                }
+                $depth--;
+            } elseif ($ch === ',' && $depth === 0) {
+                return substr($expr, 0, $i);
+            }
+        }
+
+        return $expr;
+    }
+
+    /**
      * @param  list<string>  $lines
      * @return array{0: string|null, 1: bool}
      */
@@ -108,6 +147,7 @@ final class CacheKeyScanner
             return [null, false];
         }
         $expr = trim($m[1]);
+        $expr = $this->firstArgument($expr);
         // multi-line call: when nothing usable follows the paren, pull in the next few lines
         if ($expr === '' || preg_match("/^[^'\$A-Za-z]/", $expr)) {
             $lookahead = '';
@@ -119,7 +159,7 @@ final class CacheKeyScanner
 
         // 0. object property access: opaque but stable token — writes and
         // invalidations through the same property match each other
-        if (preg_match('/^\$this->(\w+)(?!\s*\()\s*[,\)]/', $expr, $pm)) {
+        if (preg_match('/^\$this->(\w+)(?!\s*\()(?:\s*[,\).]|$)/', $expr, $pm)) {
             return ['prop:'.basename($path).':'.$pm[1], false];
         }
 
@@ -130,7 +170,8 @@ final class CacheKeyScanner
             }
             // full shape: every literal segment joined by the dynamic placeholder,
             // so 'forum_'.$a.'_post_'.$b.'_count' keeps its structure
-            if (preg_match_all("/'([^']*)'|\"([^\"]*)\"/", $expr, $all)) {
+            $keyExpr = preg_replace('/\$\w+(?:\[[^\]]*\])+/', '', $expr) ?? $expr;
+            if (preg_match_all("/'([^']*)'|\"([^\"]*)\"/", $keyExpr, $all)) {
                 $segments = [];
                 foreach ($all[1] as $k => $seg) {
                     $segments[] = $seg !== '' ? $seg : $all[2][$k];
@@ -143,9 +184,9 @@ final class CacheKeyScanner
         }
 
         // 2. self::CONST / Class::CONST — resolve simple string constants
-        if (preg_match('/^((?:self|static)::[A-Z_]+|(?:\\\\?[A-Z][\w]*)+::[A-Z_]+)\s*([,\).])/', $expr, $cm)) {
+        if (preg_match('/^((?:self|static)::[A-Z_]+|(?:\\\\?[A-Z][\w]*)+::[A-Z_]+)(?:\s*([,\).])|$)/', $expr, $cm)) {
             $resolved = $this->resolveConstant($cm[1], $path, $appDir);
-            if ($resolved !== null && $cm[2] === '.') {
+            if ($resolved !== null && ($cm[2] ?? '') === '.') {
                 $resolved .= '{…}';
             }
 
@@ -174,7 +215,7 @@ final class CacheKeyScanner
         }
 
         // 4. local variable — backward scan for its assignment
-        if (preg_match('/^(\$[a-zA-Z_]\w*)\s*[,\).]/', $expr, $vm)) {
+        if (preg_match('/^(\$[a-zA-Z_]\w*)(?:\s*[,\).]|$)/', $expr, $vm)) {
             $var = $vm[1];
             for ($back = $index - 1; $back >= 0 && $back >= $index - 25; $back--) {
                 $assignLine = $lines[$back];
