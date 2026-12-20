@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Attributes\TestCategory;
 use Tests\Support\CacheKeyScanner;
 
 /**
@@ -21,6 +22,7 @@ use Tests\Support\CacheKeyScanner;
  *    the invalidation match is fuzzy: exact family equality or a shared literal
  *    substring of at least 10 characters.
  */
+#[TestCategory(TestCategory::ARCHITECTURE)]
 final class CacheKeyRegistryTest extends TestCase
 {
     private const MIN_SHARED_SUBSTRING = 10;
@@ -148,6 +150,28 @@ final class CacheKeyRegistryTest extends TestCase
 
     private function sharesSignificantSubstring(string $a, string $b): bool
     {
+        // file-local opaque tokens carry their filename for uniqueness, but the
+        // filename must not participate in family matching — two controllers
+        // both using $cacheKey are not the same key because both strings
+        // contain "Controller.php:$cacheKey"
+        $a = $this->stripTokenNamespace($a);
+        $b = $this->stripTokenNamespace($b);
+        // full containment is a match regardless of prefixes: a plain-literal
+        // write family inside a loop-invalidation list shape
+        if ($a !== '' && $b !== '' && (str_contains($b, $a) || str_contains($a, $b))) {
+            return true;
+        }
+        // a shared prefix alone is not coverage: meilisearch:prev_index and
+        // meilisearch:rebuild_lock are different families that happen to share
+        // the meilisearch: namespace
+        $prefixLen = 0;
+        $maxPrefix = min(strlen($a), strlen($b));
+        while ($prefixLen < $maxPrefix && $a[$prefixLen] === $b[$prefixLen]) {
+            $prefixLen++;
+        }
+        $a = substr($a, $prefixLen);
+        $b = substr($b, $prefixLen);
+
         // longest-common-substring over the normalised family shapes
         $best = 0;
         $lenA = strlen($a);
@@ -168,5 +192,14 @@ final class CacheKeyRegistryTest extends TestCase
         }
 
         return $best >= self::MIN_SHARED_SUBSTRING;
+    }
+
+    private function stripTokenNamespace(string $family): string
+    {
+        if (preg_match('/^(?:var|prop|list):[^:]+\.php:(.*)$/', $family, $m)) {
+            return $m[1];
+        }
+
+        return $family;
     }
 }
