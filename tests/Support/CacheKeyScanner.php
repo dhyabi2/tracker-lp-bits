@@ -20,10 +20,14 @@ final class CacheKeyScanner
 {
     /** @var list<array{op: string, pattern: string}> */
     private const OPS = [
-        ['op' => 'write', 'pattern' => '/(?:Cache::|AppCache::|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache->)put\s*\(/'],
-        ['op' => 'write', 'pattern' => '/(?:Cache::|cache\(\)->|\$[\w]*[cC]ache\??->|RedisGuard::)remember\s*\(/'],
-        ['op' => 'invalidate', 'pattern' => '/(?:Cache::|AppCache::|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache\??->)forget\s*\(/'],
-        ['op' => 'invalidate', 'pattern' => '/(?:Cache::|AppCache::|self::|static::)forgetWithLocales\s*\(/'],
+        // receiver shape shared by all ops: any class whose name carries Cache
+        // (facade Cache, AppCache/CacheFacade aliases, NexusCache) statically or
+        // through the NexusCache::instance() chain, cache() helper, cache-ish
+        // variables and ->cache accessors, self/static inside the Cache class
+        ['op' => 'write', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache\??->)put\s*\(/'],
+        ['op' => 'write', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache\??->|RedisGuard::)remember\s*\(/'],
+        ['op' => 'invalidate', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache\??->)forget\s*\(/'],
+        ['op' => 'invalidate', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::)forgetWithLocales\s*\(/'],
         ['op' => 'invalidate', 'pattern' => '/->cacheDelete\s*\(/'],
     ];
 
@@ -69,6 +73,11 @@ final class CacheKeyScanner
                         continue;
                     }
                     [$family, $literal] = $this->extractFamily($line, $lines, $i, $path, $appDir);
+                    if ($family !== null && ! str_starts_with($family, 'var:') && ! str_starts_with($family, 'prop:') && ! str_starts_with($family, 'list:') && ! str_starts_with($family, 'const:') && ! str_starts_with($family, 'helper:') && ! str_starts_with($family, 'key:')) {
+                        // interpolation normalisation: {$var}/$var inside key
+                        // strings carry no family information — one shape either way
+                        $family = preg_replace('/\{\$\w+\}|\$\w+/', '{…}', $family);
+                    }
                     $calls[] = [
                         'file' => $this->relative($path, $appDir),
                         'line' => $i + 1,
@@ -116,22 +125,29 @@ final class CacheKeyScanner
 
         // 1. leading string literal, possibly concatenated: 'user_'.$id.'_content'
         if (preg_match("/^'([^']*)'(.*)$/", $expr, $lm) || preg_match('/^"([^"]*)"(.*)$/', $expr, $lm)) {
-            $family = $lm[1];
-            $rest = trim($lm[2]);
-            if (str_starts_with($rest, '.')) {
-                $family .= '{…}';
-                // trailing literal segment: .'_content'
-                if (preg_match("/\\'([^']*)\\'\\s*[,\\)]/", $rest, $tm) || preg_match('/"([^"]*)"\s*[,\)]/', $rest, $tm)) {
-                    $family .= $tm[1];
+            if (! str_starts_with(trim($lm[2]), '.')) {
+                return [$lm[1], true];
+            }
+            // full shape: every literal segment joined by the dynamic placeholder,
+            // so 'forum_'.$a.'_post_'.$b.'_count' keeps its structure
+            if (preg_match_all("/'([^']*)'|\"([^\"]*)\"/", $expr, $all)) {
+                $segments = [];
+                foreach ($all[1] as $k => $seg) {
+                    $segments[] = $seg !== '' ? $seg : $all[2][$k];
                 }
+
+                return [implode('{…}', $segments), true];
             }
 
-            return [$family, true];
+            return [$lm[1].'{…}', true];
         }
 
         // 2. self::CONST / Class::CONST — resolve simple string constants
-        if (preg_match('/^((?:self|static)::[A-Z_]+|(?:\\\\?[A-Z][\w]*)+::[A-Z_]+)\s*[,\)]/', $expr, $cm)) {
+        if (preg_match('/^((?:self|static)::[A-Z_]+|(?:\\\\?[A-Z][\w]*)+::[A-Z_]+)\s*([,\).])/', $expr, $cm)) {
             $resolved = $this->resolveConstant($cm[1], $path, $appDir);
+            if ($resolved !== null && $cm[2] === '.') {
+                $resolved .= '{…}';
+            }
 
             return [$resolved ?? 'const:'.$cm[1], false];
         }
@@ -196,20 +212,41 @@ final class CacheKeyScanner
                             continue;
                         }
                         // multi-line array literal: $list = [ … ] — collect every
-                        // quoted literal up to the closing bracket
+                        // element up to the closing bracket, preserving the
+                        // concatenation shape of each element line
                         if (preg_match('/'.preg_quote($listVar, '/').'\s*=\s*\[(?!\])/', $al)) {
-                            $collect = $al.(str_contains($al, ']') ? '' : implode('', array_map('strval', array_slice($lines, $b2 + 1, 15))));
-                            if (preg_match_all("/'([^']+)'/", $collect, $lms)) {
-                                foreach ($lms[1] as $lit) {
-                                    $literals[] = $lit;
+                            $elementLines = [$al];
+                            if (! str_contains($al, ']')) {
+                                for ($b3 = $b2 + 1; $b3 < count($lines) && $b3 <= $b2 + 15; $b3++) {
+                                    $elementLines[] = $lines[$b3];
+                                    if (str_contains($lines[$b3], ']')) {
+                                        break;
+                                    }
+                                }
+                            }
+                            foreach ($elementLines as $el) {
+                                if (! preg_match_all("/'([^']+)'/", $el, $lms)) {
+                                    continue;
+                                }
+                                if (str_contains($el, "'.") || str_contains($el, ".'")) {
+                                    // concatenated element: one shape, literals joined by the placeholder
+                                    $literals[] = implode('{…}', $lms[1]);
+                                } else {
+                                    foreach ($lms[1] as $lit) {
+                                        $literals[] = $lit;
+                                    }
                                 }
                             }
 
                             continue;
                         }
                         if (preg_match_all("/'([^']+)'/", $al, $lms)) {
-                            foreach ($lms[1] as $lit) {
-                                $literals[] = $lit;
+                            if (count($lms[1]) > 1 && (str_contains($al, "'.") || str_contains($al, ".'"))) {
+                                $literals[] = implode('{…}', $lms[1]);
+                            } else {
+                                foreach ($lms[1] as $lit) {
+                                    $literals[] = $lit;
+                                }
                             }
                         }
                     }
