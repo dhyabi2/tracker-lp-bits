@@ -1,0 +1,1135 @@
+{
+  "entries": [
+    {
+      "file": "app/Filament/Resources/Security/CheaterResource.php",
+      "line": 139,
+      "op": "invalidate",
+      "family": "staff_cheater_count"
+    },
+    {
+      "file": "app/Filament/Resources/Security/CheaterResource.php",
+      "line": 140,
+      "op": "invalidate",
+      "family": "staff_new_cheater_count"
+    },
+    {
+      "file": "app/Http/Controllers/AttachmentController.php",
+      "line": 202,
+      "op": "invalidate",
+      "family": "attachment_{…}_content"
+    },
+    {
+      "file": "app/Http/Controllers/AuthenticateController.php",
+      "line": 267,
+      "op": "write",
+      "family": "key:Token::challengeKey"
+    },
+    {
+      "file": "app/Http/Controllers/BonusShopController.php",
+      "line": 90,
+      "op": "invalidate",
+      "family": "global_promotion_state"
+    },
+    {
+      "file": "app/Http/Controllers/FaqController.php",
+      "line": 42,
+      "op": "write",
+      "family": "var:FaqController.php:$cacheKey"
+    },
+    {
+      "file": "app/Http/Controllers/ModerationController.php",
+      "line": 85,
+      "op": "invalidate",
+      "family": "staff_report_count"
+    },
+    {
+      "file": "app/Http/Controllers/ModerationController.php",
+      "line": 86,
+      "op": "invalidate",
+      "family": "staff_new_report_count"
+    },
+    {
+      "file": "app/Http/Controllers/NewsController.php",
+      "line": 197,
+      "op": "invalidate",
+      "family": "recent_news"
+    },
+    {
+      "file": "app/Http/Controllers/PollController.php",
+      "line": 332,
+      "op": "invalidate",
+      "family": "current_poll_content"
+    },
+    {
+      "file": "app/Http/Controllers/PollController.php",
+      "line": 333,
+      "op": "invalidate",
+      "family": "current_poll_result"
+    },
+    {
+      "file": "app/Http/Controllers/RulesController.php",
+      "line": 30,
+      "op": "write",
+      "family": "var:RulesController.php:$cacheKey"
+    },
+    {
+      "file": "app/Http/Controllers/SearchController.php",
+      "line": 181,
+      "op": "write",
+      "family": "opensearch_description"
+    },
+    {
+      "file": "app/Http/Controllers/SettingsController.php",
+      "line": 353,
+      "op": "invalidate",
+      "family": "site_lang_lang_list"
+    },
+    {
+      "file": "app/Http/Controllers/StaffModerationController.php",
+      "line": 487,
+      "op": "invalidate",
+      "family": "rules"
+    },
+    {
+      "file": "app/Http/Controllers/StaffModerationController.php",
+      "line": 502,
+      "op": "invalidate",
+      "family": "rules"
+    },
+    {
+      "file": "app/Http/Controllers/StaffModerationController.php",
+      "line": 514,
+      "op": "invalidate",
+      "family": "rules"
+    },
+    {
+      "file": "app/Http/Controllers/SystemBulkController.php",
+      "line": 243,
+      "op": "invalidate",
+      "family": "staff_new_report_count"
+    },
+    {
+      "file": "app/Http/Controllers/SystemBulkController.php",
+      "line": 246,
+      "op": "invalidate",
+      "family": "staff_new_report_count"
+    },
+    {
+      "file": "app/Http/Controllers/SystemBulkController.php",
+      "line": 247,
+      "op": "invalidate",
+      "family": "staff_report_count"
+    },
+    {
+      "file": "app/Http/Controllers/ToptenController.php",
+      "line": 47,
+      "op": "write",
+      "family": "var:ToptenController.php:$cacheKey"
+    },
+    {
+      "file": "app/Http/Controllers/TorrentRssController.php",
+      "line": 97,
+      "op": "write",
+      "family": "key:PasskeyUserLookup::userCacheKey"
+    },
+    {
+      "file": "app/Http/Controllers/TorrentRssController.php",
+      "line": 203,
+      "op": "write",
+      "family": "var:TorrentRssController.php:$normalCacheKey"
+    },
+    {
+      "file": "app/Http/Controllers/TorrentRssController.php",
+      "line": 215,
+      "op": "write",
+      "family": "var:TorrentRssController.php:$prependCacheKey"
+    },
+    {
+      "file": "app/Http/Controllers/TorrentRssController.php",
+      "line": 313,
+      "op": "write",
+      "family": "var:TorrentRssController.php:$cacheKey"
+    },
+    {
+      "file": "app/Jobs/BulkUserMessageJob.php",
+      "line": 153,
+      "op": "write",
+      "family": "helper:processedCacheKey"
+    },
+    {
+      "file": "app/Jobs/GenerateTemporaryInvite.php",
+      "line": 91,
+      "op": "invalidate",
+      "family": "prop:GenerateTemporaryInvite.php:idRedisKey"
+    },
+    {
+      "file": "app/Jobs/QueueProbeJob.php",
+      "line": 41,
+      "op": "write",
+      "family": "queue:probe:state:{$this->token}"
+    },
+    {
+      "file": "app/Jobs/QueueProbeJob.php",
+      "line": 52,
+      "op": "write",
+      "family": "queue:probe:token"
+    },
+    {
+      "file": "app/Jobs/QueueProbeJob.php",
+      "line": 53,
+      "op": "write",
+      "family": "queue:probe:state:{$this->token}"
+    },
+    {
+      "file": "app/Jobs/QueueProbeJob.php",
+      "line": 54,
+      "op": "write",
+      "family": "queue:probe:meta"
+    },
+    {
+      "file": "app/Jobs/SeedBonusJob.php",
+      "line": 175,
+      "op": "invalidate",
+      "family": "prop:SeedBonusJob.php:idRedisKey"
+    },
+    {
+      "file": "app/Jobs/UpdateTorrentSeedersEtc.php",
+      "line": 130,
+      "op": "invalidate",
+      "family": "prop:UpdateTorrentSeedersEtc.php:idRedisKey"
+    },
+    {
+      "file": "app/Jobs/UpdateUserSeedingLeechingTime.php",
+      "line": 123,
+      "op": "invalidate",
+      "family": "prop:UpdateUserSeedingLeechingTime.php:idRedisKey"
+    },
+    {
+      "file": "app/Models/HitAndRun.php",
+      "line": 95,
+      "op": "invalidate",
+      "family": "helper:getCacheKey"
+    },
+    {
+      "file": "app/Models/Language.php",
+      "line": 79,
+      "op": "invalidate",
+      "family": "site_lang_lang_list"
+    },
+    {
+      "file": "app/Models/TorrentState.php",
+      "line": 125,
+      "op": "write",
+      "family": "const:Setting::TORRENT_GLOBAL_STATE_CACHE_KEY"
+    },
+    {
+      "file": "app/Models/TorrentState.php",
+      "line": 139,
+      "op": "invalidate",
+      "family": "const:Setting::TORRENT_GLOBAL_STATE_CACHE_KEY"
+    },
+    {
+      "file": "app/Repositories/AgentAllowRepository.php",
+      "line": 131,
+      "op": "write",
+      "family": "all_agent_allows"
+    },
+    {
+      "file": "app/Repositories/AgentAllowRepository.php",
+      "line": 247,
+      "op": "write",
+      "family": "all_agent_denies"
+    },
+    {
+      "file": "app/Repositories/CleanupRepository.php",
+      "line": 162,
+      "op": "write",
+      "family": "cleanup_batch_job_ids:"
+    },
+    {
+      "file": "app/Repositories/CommentRepository.php",
+      "line": 190,
+      "op": "invalidate",
+      "family": "{…}__last_comment_content"
+    },
+    {
+      "file": "app/Repositories/ForumRepository.php",
+      "line": 39,
+      "op": "invalidate",
+      "family": "forums_list"
+    },
+    {
+      "file": "app/Repositories/ForumRepository.php",
+      "line": 40,
+      "op": "invalidate",
+      "family": "forum_moderator_array"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 33,
+      "op": "write",
+      "family": "latest_torrents{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 63,
+      "op": "write",
+      "family": "helper:cacheKey"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 90,
+      "op": "write",
+      "family": "today_active_users{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 112,
+      "op": "write",
+      "family": "user_stats{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 139,
+      "op": "write",
+      "family": "torrent_stats{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 164,
+      "op": "write",
+      "family": "class_stats{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 179,
+      "op": "write",
+      "family": "current_poll{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 188,
+      "op": "write",
+      "family": "poll_voted{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 197,
+      "op": "write",
+      "family": "poll_user_vote{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 225,
+      "op": "invalidate",
+      "family": "poll_voted{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 226,
+      "op": "invalidate",
+      "family": "poll_user_vote{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 237,
+      "op": "write",
+      "family": "poll_results{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 280,
+      "op": "invalidate",
+      "family": "latest_news{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 285,
+      "op": "invalidate",
+      "family": "user_stats{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 286,
+      "op": "invalidate",
+      "family": "torrent_stats{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 287,
+      "op": "invalidate",
+      "family": "class_stats{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 295,
+      "op": "write",
+      "family": "latest_news{…}"
+    },
+    {
+      "file": "app/Repositories/IndexRepository.php",
+      "line": 314,
+      "op": "write",
+      "family": "latest_forum_posts{…}"
+    },
+    {
+      "file": "app/Repositories/InfoRepository.php",
+      "line": 340,
+      "op": "invalidate",
+      "family": "faq"
+    },
+    {
+      "file": "app/Repositories/InfoRepository.php",
+      "line": 347,
+      "op": "invalidate",
+      "family": "faq"
+    },
+    {
+      "file": "app/Repositories/InfoRepository.php",
+      "line": 353,
+      "op": "invalidate",
+      "family": "faq"
+    },
+    {
+      "file": "app/Repositories/InfoRepository.php",
+      "line": 406,
+      "op": "invalidate",
+      "family": "faq"
+    },
+    {
+      "file": "app/Repositories/LanguageRepository.php",
+      "line": 63,
+      "op": "write",
+      "family": "var:LanguageRepository.php:$cacheKey"
+    },
+    {
+      "file": "app/Repositories/MeiliSearchRepository.php",
+      "line": 408,
+      "op": "write",
+      "family": "meilisearch:prev_index"
+    },
+    {
+      "file": "app/Repositories/MeiliSearchRepository.php",
+      "line": 455,
+      "op": "write",
+      "family": "meilisearch:rebuild_index"
+    },
+    {
+      "file": "app/Repositories/MeiliSearchRepository.php",
+      "line": 463,
+      "op": "invalidate",
+      "family": "meilisearch:rebuild_index"
+    },
+    {
+      "file": "app/Repositories/OverforumRepository.php",
+      "line": 46,
+      "op": "invalidate",
+      "family": "overforums_list"
+    },
+    {
+      "file": "app/Repositories/PollRepository.php",
+      "line": 51,
+      "op": "invalidate",
+      "family": "current_poll_content"
+    },
+    {
+      "file": "app/Repositories/PollRepository.php",
+      "line": 52,
+      "op": "invalidate",
+      "family": "index_repo:current_poll:"
+    },
+    {
+      "file": "app/Repositories/PollRepository.php",
+      "line": 58,
+      "op": "invalidate",
+      "family": "current_poll_result"
+    },
+    {
+      "file": "app/Repositories/PollRepository.php",
+      "line": 59,
+      "op": "invalidate",
+      "family": "current_poll_result_{…}"
+    },
+    {
+      "file": "app/Repositories/PollRepository.php",
+      "line": 60,
+      "op": "invalidate",
+      "family": "index_repo:poll_results:{…}"
+    },
+    {
+      "file": "app/Repositories/SearchBoxRepository.php",
+      "line": 151,
+      "op": "invalidate",
+      "family": "category_list_mode_{$id}"
+    },
+    {
+      "file": "app/Repositories/StaffMessageRepository.php",
+      "line": 69,
+      "op": "invalidate",
+      "family": "staff_new_message_count"
+    },
+    {
+      "file": "app/Repositories/StaffMessageRepository.php",
+      "line": 70,
+      "op": "invalidate",
+      "family": "staff_message_count"
+    },
+    {
+      "file": "app/Repositories/TorrentAjaxRepository.php",
+      "line": 125,
+      "op": "write",
+      "family": "searchsuggest_{…}"
+    },
+    {
+      "file": "app/Repositories/TorrentDetailRepository.php",
+      "line": 109,
+      "op": "write",
+      "family": "helper:magicCacheKey"
+    },
+    {
+      "file": "app/Repositories/TorrentDetailRepository.php",
+      "line": 172,
+      "op": "write",
+      "family": "helper:thanksCacheKey"
+    },
+    {
+      "file": "app/Repositories/TorrentDownloadRepository.php",
+      "line": 194,
+      "op": "write",
+      "family": "torrent_secret_{$uid}_{$id}"
+    },
+    {
+      "file": "app/Repositories/TorrentOperationLogRepository.php",
+      "line": 52,
+      "op": "invalidate",
+      "family": "user_{$receiver->id}_unread_message_count"
+    },
+    {
+      "file": "app/Repositories/TorrentOperationLogRepository.php",
+      "line": 53,
+      "op": "invalidate",
+      "family": "user_{$receiver->id}_inbox_count"
+    },
+    {
+      "file": "app/Repositories/TorrentSearchRepository.php",
+      "line": 299,
+      "op": "write",
+      "family": "hot_search_keywords"
+    },
+    {
+      "file": "app/Repositories/UserPasskeyRepository.php",
+      "line": 41,
+      "op": "write",
+      "family": "passkey_challenge_{$challengeId}"
+    },
+    {
+      "file": "app/Repositories/UserPasskeyRepository.php",
+      "line": 56,
+      "op": "invalidate",
+      "family": "passkey_challenge_{$challengeId}"
+    },
+    {
+      "file": "app/Repositories/UserPasskeyRepository.php",
+      "line": 242,
+      "op": "write",
+      "family": "aaguids"
+    },
+    {
+      "file": "app/Repositories/UsercpSecurityCommand.php",
+      "line": 340,
+      "op": "invalidate",
+      "family": "key:Token::challengeKey"
+    },
+    {
+      "file": "app/Services/Announce/CheaterDetector.php",
+      "line": 162,
+      "op": "invalidate",
+      "family": "staff_cheater_count"
+    },
+    {
+      "file": "app/Services/Announce/CheaterDetector.php",
+      "line": 163,
+      "op": "invalidate",
+      "family": "staff_new_cheater_count"
+    },
+    {
+      "file": "app/Services/Announce/HitAndRunHandler.php",
+      "line": 75,
+      "op": "write",
+      "family": "var:HitAndRunHandler.php:$hrCacheKey"
+    },
+    {
+      "file": "app/Services/Announce/TorrentGate.php",
+      "line": 53,
+      "op": "write",
+      "family": "var:TorrentGate.php:$torrentCacheKey"
+    },
+    {
+      "file": "app/Services/AnnounceService.php",
+      "line": 247,
+      "op": "invalidate",
+      "family": "key:PasskeyUserLookup::userCacheKey"
+    },
+    {
+      "file": "app/Services/AnnounceService.php",
+      "line": 255,
+      "op": "invalidate",
+      "family": "key:PasskeyUserLookup::userCacheKey"
+    },
+    {
+      "file": "app/Services/AttachmentRenderService.php",
+      "line": 116,
+      "op": "write",
+      "family": "attachment_{…}_content"
+    },
+    {
+      "file": "app/Services/AttachmentRenderService.php",
+      "line": 182,
+      "op": "write",
+      "family": "attachment_{…}_content"
+    },
+    {
+      "file": "app/Services/Cleanup/Tasks/ForumMaintenanceTask.php",
+      "line": 61,
+      "op": "invalidate",
+      "family": "forums_list"
+    },
+    {
+      "file": "app/Services/CommentService.php",
+      "line": 91,
+      "op": "invalidate",
+      "family": "{…}__last_comment_content"
+    },
+    {
+      "file": "app/Services/ComplainService.php",
+      "line": 120,
+      "op": "invalidate",
+      "family": "COMPLAINTS_COUNT_CACHE"
+    },
+    {
+      "file": "app/Services/ForumCounters.php",
+      "line": 48,
+      "op": "invalidate",
+      "family": "list:ForumCounters.php:_post_count,user_,_post_count,topic_,total_topics_count,total_posts_count,_posts_count,today_,_last_replied_topic_content,forum_,_count,_post_,forum_,_post_count,topic_,_post_count,user_"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 56,
+      "op": "write",
+      "family": "overforums_list"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 104,
+      "op": "write",
+      "family": "forum_{…}_last_replied_topic_content"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 126,
+      "op": "write",
+      "family": "post_{…}_content"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 136,
+      "op": "write",
+      "family": "forum_{…}_count"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 246,
+      "op": "write",
+      "family": "active_forum_user_count"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 250,
+      "op": "write",
+      "family": "total_posts_count"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 254,
+      "op": "write",
+      "family": "total_topics_count"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 258,
+      "op": "write",
+      "family": "today_{…}_posts_count"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 281,
+      "op": "invalidate",
+      "family": "user_{…}_last_read_post_list"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 297,
+      "op": "write",
+      "family": "forums_list"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 313,
+      "op": "write",
+      "family": "user_{…}_last_read_post_list"
+    },
+    {
+      "file": "app/Services/ForumIndexService.php",
+      "line": 315,
+      "op": "write",
+      "family": "user_{…}_last_read_post_list"
+    },
+    {
+      "file": "app/Services/ForumLookupService.php",
+      "line": 76,
+      "op": "write",
+      "family": "forum_moderator_array"
+    },
+    {
+      "file": "app/Services/ForumModerationService.php",
+      "line": 41,
+      "op": "invalidate",
+      "family": "var:ForumModerationService.php:$key"
+    },
+    {
+      "file": "app/Services/ForumModerationService.php",
+      "line": 239,
+      "op": "invalidate",
+      "family": "forum_{…}_last_replied_topic_content"
+    },
+    {
+      "file": "app/Services/ForumPostingService.php",
+      "line": 53,
+      "op": "invalidate",
+      "family": "var:ForumPostingService.php:$key"
+    },
+    {
+      "file": "app/Services/ForumPostingService.php",
+      "line": 183,
+      "op": "invalidate",
+      "family": "forum_{…}_last_replied_topic_content"
+    },
+    {
+      "file": "app/Services/ForumPostingService.php",
+      "line": 188,
+      "op": "invalidate",
+      "family": "post_{…}_content"
+    },
+    {
+      "file": "app/Services/ForumTopicViewService.php",
+      "line": 203,
+      "op": "invalidate",
+      "family": "user_{…}_last_read_post_list"
+    },
+    {
+      "file": "app/Services/IndexPageService.php",
+      "line": 85,
+      "op": "invalidate",
+      "family": "user_{…}_unread_news_count"
+    },
+    {
+      "file": "app/Services/IndexPageService.php",
+      "line": 214,
+      "op": "write",
+      "family": "var:IndexPageService.php:$cacheKey"
+    },
+    {
+      "file": "app/Services/IndexPageService.php",
+      "line": 217,
+      "op": "write",
+      "family": "var:IndexPageService.php:$cacheKey"
+    },
+    {
+      "file": "app/Services/Installer/UpgradeService.php",
+      "line": 165,
+      "op": "invalidate",
+      "family": "nexus_rss"
+    },
+    {
+      "file": "app/Services/MessageMailboxService.php",
+      "line": 68,
+      "op": "invalidate",
+      "family": "user_{…}_outbox_count"
+    },
+    {
+      "file": "app/Services/MessageMailboxService.php",
+      "line": 83,
+      "op": "invalidate",
+      "family": "user_{…}_outbox_count"
+    },
+    {
+      "file": "app/Services/MessageMailboxService.php",
+      "line": 165,
+      "op": "invalidate",
+      "family": "user_{…}_outbox_count"
+    },
+    {
+      "file": "app/Services/MessagePageService.php",
+      "line": 357,
+      "op": "invalidate",
+      "family": "user_{…}_unread_message_count"
+    },
+    {
+      "file": "app/Services/MessageService.php",
+      "line": 149,
+      "op": "invalidate",
+      "family": "user_{…}_outbox_count"
+    },
+    {
+      "file": "app/Services/MessageService.php",
+      "line": 222,
+      "op": "invalidate",
+      "family": "user_{…}_outbox_count"
+    },
+    {
+      "file": "app/Services/Offer/OfferDetailsBuilder.php",
+      "line": 88,
+      "op": "write",
+      "family": "fmt_offer_{…}"
+    },
+    {
+      "file": "app/Services/Offer/OfferListBuilder.php",
+      "line": 189,
+      "op": "write",
+      "family": "offer_{…}_last_comment_content"
+    },
+    {
+      "file": "app/Services/Offer/OfferListBuilder.php",
+      "line": 214,
+      "op": "write",
+      "family": "fmt_tt_{…}"
+    },
+    {
+      "file": "app/Services/PasskeyUserLookup.php",
+      "line": 60,
+      "op": "write",
+      "family": "helper:userCacheKey"
+    },
+    {
+      "file": "app/Services/PollVoteService.php",
+      "line": 60,
+      "op": "invalidate",
+      "family": "current_poll_content"
+    },
+    {
+      "file": "app/Services/PollVoteService.php",
+      "line": 61,
+      "op": "invalidate",
+      "family": "current_poll_result"
+    },
+    {
+      "file": "app/Services/ScrapeService.php",
+      "line": 40,
+      "op": "write",
+      "family": "helper:cacheKey"
+    },
+    {
+      "file": "app/Services/TorrentBookmarkService.php",
+      "line": 64,
+      "op": "invalidate",
+      "family": "user_{…}_bookmark_array"
+    },
+    {
+      "file": "app/Services/Usercp/UsercpHomeBuilder.php",
+      "line": 67,
+      "op": "write",
+      "family": "user_{…}_post_count"
+    },
+    {
+      "file": "app/Services/Usercp/UsercpHomeBuilder.php",
+      "line": 86,
+      "op": "write",
+      "family": "total_posts_count"
+    },
+    {
+      "file": "app/Services/Usercp/UsercpHomeBuilder.php",
+      "line": 185,
+      "op": "write",
+      "family": "topic_{…}_post_count"
+    },
+    {
+      "file": "app/Services/Usercp/UsercpHomeBuilder.php",
+      "line": 209,
+      "op": "write",
+      "family": "post_{…}_content"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 32,
+      "op": "invalidate",
+      "family": "user_{$uid}_content"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 33,
+      "op": "invalidate",
+      "family": "announce_user_passkey_$uid"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 41,
+      "op": "invalidate",
+      "family": "key:PasskeyUserLookup::userCacheKey"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 42,
+      "op": "invalidate",
+      "family": "key:PasskeyUserLookup::userCacheKey"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 53,
+      "op": "invalidate",
+      "family": "nexus_settings_in_laravel"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 54,
+      "op": "invalidate",
+      "family": "nexus_settings_in_nexus"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 64,
+      "op": "invalidate",
+      "family": "category_content"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 66,
+      "op": "invalidate",
+      "family": "category_list_mode_{$id}"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 74,
+      "op": "invalidate",
+      "family": "{$table}_list_mode_{$id}"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 76,
+      "op": "invalidate",
+      "family": "{$table}_list_mode_0"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 88,
+      "op": "invalidate",
+      "family": "search_box_content"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 94,
+      "op": "invalidate",
+      "family": "category_icon_content"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 104,
+      "op": "invalidate",
+      "family": "user_{…}_inbox_count"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 105,
+      "op": "invalidate",
+      "family": "user_{…}_unread_message_count"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 115,
+      "op": "invalidate",
+      "family": "all_agent_allows"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 116,
+      "op": "invalidate",
+      "family": "all_agent_denies"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 123,
+      "op": "invalidate",
+      "family": "torrent_hash_{…}_content"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 124,
+      "op": "invalidate",
+      "family": "torrent_not_exists:$infoHash"
+    },
+    {
+      "file": "app/Support/Cache.php",
+      "line": 147,
+      "op": "invalidate",
+      "family": "key:PasskeyUserLookup::userCacheKey"
+    },
+    {
+      "file": "app/Support/Category.php",
+      "line": 43,
+      "op": "write",
+      "family": "category_icon_content"
+    },
+    {
+      "file": "app/Support/Category.php",
+      "line": 67,
+      "op": "write",
+      "family": "category_content"
+    },
+    {
+      "file": "app/Support/Category.php",
+      "line": 134,
+      "op": "write",
+      "family": "category_list_mode_{…}"
+    },
+    {
+      "file": "app/Support/Category.php",
+      "line": 190,
+      "op": "write",
+      "family": "secondicon_{…}"
+    },
+    {
+      "file": "app/Support/Country.php",
+      "line": 32,
+      "op": "write",
+      "family": "country_{…}"
+    },
+    {
+      "file": "app/Support/Metrics/Collectors/DatabaseMetricsCollector.php",
+      "line": 27,
+      "op": "write",
+      "family": "metrics:db_up"
+    },
+    {
+      "file": "app/Support/Metrics/Collectors/SearchMetricsCollector.php",
+      "line": 34,
+      "op": "write",
+      "family": "metrics:meili_up"
+    },
+    {
+      "file": "app/Support/Metrics/Collectors/SearchMetricsCollector.php",
+      "line": 37,
+      "op": "write",
+      "family": "metrics:meili_lag"
+    },
+    {
+      "file": "app/Support/SearchBox.php",
+      "line": 39,
+      "op": "write",
+      "family": "search_box_content"
+    },
+    {
+      "file": "app/Support/SearchBox.php",
+      "line": 73,
+      "op": "write",
+      "family": "var:SearchBox.php:$cacheKey"
+    },
+    {
+      "file": "app/Support/Style.php",
+      "line": 44,
+      "op": "write",
+      "family": "stylesheet_content"
+    },
+    {
+      "file": "app/Support/Style.php",
+      "line": 55,
+      "op": "write",
+      "family": "stylesheet_content"
+    },
+    {
+      "file": "app/Support/TorrentBookmark.php",
+      "line": 35,
+      "op": "write",
+      "family": "user_{…}"
+    },
+    {
+      "file": "app/Support/UserDisplay.php",
+      "line": 54,
+      "op": "invalidate",
+      "family": "user_{$id}_content"
+    },
+    {
+      "file": "app/Support/UserDisplay.php",
+      "line": 129,
+      "op": "write",
+      "family": "user_{$id}_content"
+    },
+    {
+      "file": "app/ViewModels/Chrome/ChromeUserBar.php",
+      "line": 199,
+      "op": "write",
+      "family": "var:ChromeUserBar.php:$key"
+    },
+    {
+      "file": "app/ViewModels/Index/IndexPollsSectionFactory.php",
+      "line": 38,
+      "op": "write",
+      "family": "current_poll_content"
+    },
+    {
+      "file": "app/ViewModels/Index/IndexPollsSectionFactory.php",
+      "line": 79,
+      "op": "write",
+      "family": "current_poll_result_{…}"
+    },
+    {
+      "file": "app/ViewModels/TorrentListViewFactory.php",
+      "line": 148,
+      "op": "write",
+      "family": "torrent_{…}_last_comment_content"
+    },
+    {
+      "file": "app/ViewModels/TorrentListViewFactory.php",
+      "line": 168,
+      "op": "write",
+      "family": "fmt_tt_{…}"
+    }
+  ],
+  "ttl_only_families": {
+    "aaguids": "ttl: external passkey-AAGUID directory snapshot; TTL refresh, content never mutated locally",
+    "active_forum_user_count": "ttl: 5-minute activity count, self-refreshing",
+    "cleanup_batch_job_ids:": "ttl: cleanup job-chaining marker, expires with the batch",
+    "country_{…}": "ttl: reference data (country list), effectively static between releases",
+    "fmt_offer_{…}": "gap: formatted offer description cache — no invalidation on offer edit, relies on TTL",
+    "fmt_tt_{…}": "gap: formatted torrent description cache — no invalidation on torrent edit, relies on TTL",
+    "helper:cacheKey": "opaque: cacheKey() helper calls whose inner literal the scanner could not read; resolved families are tracked separately",
+    "helper:magicCacheKey": "opaque: magicCacheKey() helper — dynamic key composition",
+    "helper:processedCacheKey": "opaque: processedCacheKey() helper — dynamic key composition",
+    "helper:thanksCacheKey": "gap: thanks-list cache — verify invalidation on new thanks; helper-composed key",
+    "hot_search_keywords": "ttl: search-keyword ranking cache, refreshed on schedule",
+    "latest_forum_posts{…}": "ttl: index snapshot, short TTL; freshness lag acceptable",
+    "latest_torrents{…}": "ttl: 300s index snapshot; freshness lag acceptable",
+    "metrics:db_up": "ttl: health metric with seconds-scale TTL, self-refreshing",
+    "metrics:meili_lag": "ttl: health metric with seconds-scale TTL, self-refreshing",
+    "metrics:meili_up": "ttl: health metric with seconds-scale TTL, self-refreshing",
+    "opensearch_description": "ttl: static XML description, content fixed per deployment",
+    "queue:probe:meta": "ttl: CI queue-probe artifact, expires after probe window",
+    "queue:probe:state:{$this->token}": "ttl: CI queue-probe artifact, expires after probe window",
+    "queue:probe:token": "ttl: CI queue-probe artifact, expires after probe window",
+    "searchsuggest_{…}": "ttl: search-suggestion cache, short TTL",
+    "secondicon_{…}": "gap: second-icon reference cache — invalidated only in bulk via category icon invalidation path; verify",
+    "stylesheet_content": "gap: stylesheet reference cache — no invalidation when the stylesheet setting changes, relies on TTL",
+    "today_active_users{…}": "ttl: daily activity snapshot, resets naturally",
+    "torrent_secret_{$uid}_{$id}": "ttl: download-secret cache, short TTL; correctness enforced at use time",
+    "user_{…}": "gap: bookmark-related user cache shape too generic to verify statically — manual review needed",
+    "var:ChromeUserBar.php:$key": "opaque: memoize-through-cache helper, caller-supplied keys and TTLs",
+    "var:FaqController.php:$cacheKey": "ttl: locale-dependent faq page cache, TTL-bounded",
+    "var:HitAndRunHandler.php:$hrCacheKey": "ttl: H&R existence cache in announce, 1-3 day randomized TTL by design",
+    "var:LanguageRepository.php:$cacheKey": "ttl: language-pack cache, effectively static per deployment",
+    "var:RulesController.php:$cacheKey": "ttl: locale-dependent rules page cache, TTL 900s",
+    "var:SearchBox.php:$cacheKey": "ttl: search-box category fragment cache, TTL-bounded",
+    "var:ToptenController.php:$cacheKey": "ttl: topten listing cache, TTL-bounded ranking snapshot",
+    "var:TorrentGate.php:$torrentCacheKey": "ttl: announce torrent snapshot, 350s TTL; announce consistency enforced by row locks",
+    "var:TorrentRssController.php:$cacheKey": "ttl: RSS feed cache variant, TTL-bounded",
+    "var:TorrentRssController.php:$normalCacheKey": "ttl: RSS user cache variant — passkey lookup invalidation covers the user record",
+    "var:TorrentRssController.php:$prependCacheKey": "ttl: RSS user cache variant — passkey lookup invalidation covers the user record"
+  }
+}

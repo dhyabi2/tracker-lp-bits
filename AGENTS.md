@@ -1174,3 +1174,29 @@ by final repository classes or static methods — see W2-01/W2-02).
   adding a fourth. A `wire:*` → `/ajax` → vanilla migration path exists
   only when a page graduates from widget to standalone (as `/shoutbox`
   did). Re-audit if a fourth paradigm ever appears.
+
+### ADR 0038: cache-keys.json registry of cache write/invalidation call sites (Accepted, modernization plan)
+
+- **Context:** Cache keys in `app/` were scattered across ~70 write
+  families with no inventory: which family is invalidated where (or
+  whether it is intentionally TTL-only) was undiscoverable without reading
+  every call site, and audit waves repeatedly found invalidation gaps
+  exactly because nothing made the relationships visible.
+- **Decision:** `cache-keys.json` at the repo root is the generated
+  registry of every cache write/invalidation call site (file, line, op,
+  key family with dynamic segments normalised to `{…}`), produced by
+  `php scripts/generate_cache_keys_registry.php` through
+  `Tests\Support\CacheKeyScanner`. `CacheKeyRegistryTest` (Architecture
+  suite) enforces two guarantees: (1) the registry is exactly in sync with
+  the scanner output — any added/moved cache call fails CI until the file
+  is regenerated; (2) every write family is either matched by an
+  invalidation (exact or shared-literal-substring family match) or carries
+  a justification in `ttl_only_families` (`ttl:` intended TTL-only,
+  `opaque:` statically unresolvable, `gap:` known invalidation gap).
+- **Consequences:** New cache access is impossible to land invisibly, and
+  invalidation gaps are documented in one place instead of rediscovered by
+  audit. Family shapes are static-analysis approximations — opaque
+  variable/property/loop-composed keys are namespaced tokens
+  (`var:File.php:$x`), so exotic key composition may need a manual
+  annotation rather than automatic matching. Stale annotations are
+  flagged, keeping the file self-cleaning.
