@@ -34,14 +34,14 @@
 <div class="nx-fgrid nx-fgrid--flat nx-main">
 <div class="nx-ffull nx-colhead text-center">{{ __('location.add_new') }}</div>
 <div class="nx-fhead">{{ __('location.col_name') }}:</div><div class="nx-fcell"><input type='text' class="w-full" size=10 name='name' aria-label="{{ __('location.col_name') }}"></div>
-<label class="nx-fhead" for="loc-location_main"><span class="nx-nobr">{{ __('location.main_location_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=50 name='location_main'></div>
-<label class="nx-fhead" for="loc-location_sub"><span class="nx-nobr">{{ __('location.sub_location_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=50 name='location_sub'></div>
-<label class="nx-fhead" for="loc-start_ip"><span class="nx-nobr">{{ __('location.start_ip_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=30 name='start_ip'></div>
-<label class="nx-fhead" for="loc-end_ip"><span class="nx-nobr">{{ __('location.end_ip_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=30 name='end_ip'></div>
-<label class="nx-fhead" for="loc-theory_upspeed"><span class="nx-nobr">{{ __('location.theory_up_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=10 name='theory_upspeed'></div>
-<label class="nx-fhead" for="loc-theory_downspeed"><span class="nx-nobr">{{ __('location.theory_down_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=10 name='theory_downspeed'></div>
-<label class="nx-fhead" for="loc-practical_upspeed"><span class="nx-nobr">{{ __('location.practical_up_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=10 name='practical_upspeed'></div>
-<label class="nx-fhead" for="loc-practical_downspeed"><span class="nx-nobr">{{ __('location.practical_down_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=10 name='practical_downspeed'></div>
+<label class="nx-fhead" for="loc-location_main"><span class="nx-nobr">{{ __('location.main_location_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=50 name='location_main' id='loc-location_main'></div>
+<label class="nx-fhead" for="loc-location_sub"><span class="nx-nobr">{{ __('location.sub_location_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=50 name='location_sub' id='loc-location_sub'></div>
+<label class="nx-fhead" for="loc-start_ip"><span class="nx-nobr">{{ __('location.start_ip_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=30 name='start_ip' id='loc-start_ip'></div>
+<label class="nx-fhead" for="loc-end_ip"><span class="nx-nobr">{{ __('location.end_ip_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=30 name='end_ip' id='loc-end_ip'></div>
+<label class="nx-fhead" for="loc-theory_upspeed"><span class="nx-nobr">{{ __('location.theory_up_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=10 name='theory_upspeed' id='loc-theory_upspeed'></div>
+<label class="nx-fhead" for="loc-theory_downspeed"><span class="nx-nobr">{{ __('location.theory_down_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=10 name='theory_downspeed' id='loc-theory_downspeed'></div>
+<label class="nx-fhead" for="loc-practical_upspeed"><span class="nx-nobr">{{ __('location.practical_up_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=10 name='practical_upspeed' id='loc-practical_upspeed'></div>
+<label class="nx-fhead" for="loc-practical_downspeed"><span class="nx-nobr">{{ __('location.practical_down_colon') }}</span></label><div class="nx-fcell"><input type='text' class="w-full" size=10 name='practical_downspeed' id='loc-practical_downspeed'></div>
 <div class="nx-fhead">{{ __('location.col_pic') }}:</div><div class="nx-fcell"><input type='text' class="w-full" size=50 name='flagpic' aria-label="{{ __('location.col_pic') }}"><input type='hidden' name='add' value='true'></div>
 <div class="nx-ffull nx-toolbox text-center"><button class='nx-btn nx-btn--primary' type='Submit'>{{ __('functions.submit_submit') }}</button></div>
 </div>

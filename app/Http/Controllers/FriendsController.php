@@ -81,7 +81,7 @@ class FriendsController extends BasePageController
                 : SafeHtml::fromPlainText($title);
             $avatar = '';
             if ($this->actor->yes('avatars')) {
-                $avatar = htmlspecialchars((string) ($friend['avatar'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $avatar = (string) ($friend['avatar'] ?? ''); // Audit3-7: no read-layer escaping — output layer escapes
             }
             $friend['avatarSrc'] = Avatar::forUser($friendId, $avatar);
             $friend['usernameHtml'] = $userDisplayMap[$friendId] ?? UserDisplay::username($friendId);

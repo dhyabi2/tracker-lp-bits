@@ -4,7 +4,7 @@
         @if ($error !== '')
             <span class="text-nxm-danger">{{ $error }}</span>&nbsp;
         @elseif (! $alreadyVoted)
-            <b><button type="button" wire:click="vote('yeah')" class="nx-btn-link"><span class="text-nxm-success">{{ __('offers.text_for') }}</span></button></b>@if ($canAgainst) - <b><button type="button" wire:click="vote('against')" class="nx-btn-link"><span class="text-nxm-danger">{{ __('offers.text_against') }}</span></button></b>@endif&nbsp;
+            <b><button type="button" wire:click="vote('yeah')" class="nx-btn-link" wire:loading.attr="disabled" wire:target="vote"><span class="text-nxm-success">{{ __('offers.text_for') }}</span></button></b>@if ($canAgainst) - <b><button type="button" wire:click="vote('against')" class="nx-btn-link" wire:loading.attr="disabled" wire:target="vote"><span class="text-nxm-danger">{{ __('offers.text_against') }}</span></button></b>@endif <i wire:loading wire:target="vote">{{ __('functions.text_loading') }}</i>&nbsp;
         @else
             <i>{{ __('offers.std_already_voted') }}</i>&nbsp;
         @endif

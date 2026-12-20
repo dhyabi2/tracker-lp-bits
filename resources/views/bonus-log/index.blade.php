@@ -42,7 +42,7 @@
 </thead>
 </x-slot:head>
 
-@foreach ($vm->rows as $row)
+@forelse ($vm->rows as $row)
 <tr>
     <td class='align-top px-2.5 py-1.5 whitespace-nowrap'>{{ $row['businessTypeText'] }}</td>
     <td class='align-top px-2.5 py-1.5 whitespace-nowrap'>{{ $row['old_formatted'] }}</td>
@@ -51,7 +51,9 @@
     <td class='align-top px-2.5 py-1.5 whitespace-nowrap'>{{ $row['comment'] }}</td>
     <td class='align-top px-2.5 py-1.5 whitespace-nowrap'>{{ $row['created_at'] }}</td>
 </tr>
-@endforeach
+@empty
+<tr><td colspan="6" class="px-2.5 py-1.5"><x-empty-state :title="__('functions.text_none')" /></td></tr>
+@endforelse
 </x-data-table>
 {{ $vm->pagerbottom ?? '' }}
 </x-page>

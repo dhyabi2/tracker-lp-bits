@@ -170,7 +170,7 @@ class ForumController extends BasePageController
                 $parentUrl = "/web/offers?id={$parentId}&off_details=1#cid{$commentId}";
             }
             $row['parentUrl'] = $parentUrl;
-            $avatar = $showAvatars ? htmlspecialchars(trim((string) ($row['avatar'] ?? ''))) : '';
+            $avatar = $showAvatars ? trim((string) ($row['avatar'] ?? '')) : ''; // Audit3-7: no read-layer escaping — output layer escapes
             $row['avatarHtml'] = UserDisplay::avatarImageWithContext(Avatar::forUser((int) ($row['user'] ?? 0), $avatar));
             $row['usernameHtml'] = $userDisplayMap[(int) ($row['user'] ?? 0)]
                 ?? UserDisplay::username((int) ($row['user'] ?? 0), false, true, true, false, false, true);
